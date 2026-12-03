@@ -12,7 +12,7 @@ mermaid: false
 media_subpath: /assets/images/2026-02-11-radar-guns-wave-compression/
 image:
   path: cover.jpg
-  alt: "An opened radar gun on an electronics bench: a copper horn antenna, a microwave module and circuit boards with a three-digit display"
+  alt: "Long-exposure photo of a road at dusk near Paris: car lights drawn out into white and orange streaks, with the Eiffel Tower lit in the distance"
 ---
 
 ## 01. The question
@@ -146,4 +146,4 @@ Output:
 
 <span id="ref-4"></span>\[4\] NIST. _CODATA value: speed of light in vacuum_. [https://physics.nist.gov/cgi-bin/cuu/Value?c](https://physics.nist.gov/cgi-bin/cuu/Value?c)
 
-_Cover photo: "Radar Gun Electronics" by Dennis van Zuijlekom, CC BY-SA 2.0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Radar_Gun_Electronics.jpg). Cropped._
+_Cover photo: "Light trails near Paris, 27 May 2022" by Pierre Blaché, CC0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Light_trails_near_Paris%2C_27_May_2022.jpg). Cropped._

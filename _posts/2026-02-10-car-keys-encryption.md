@@ -12,7 +12,7 @@ mermaid: false
 media_subpath: /assets/images/2026-02-10-car-keys-encryption/
 image:
   path: cover.jpg
-  alt: "A Flipper Zero, a white handheld radio tool. Its orange screen reads Scanning at 433.92 MHz, a band many car remotes use"
+  alt: "Brass padlocks and one red heart-shaped padlock hanging on a steel cable, with blurred city lights behind them"
 ---
 
 ## 01. The question
@@ -229,4 +229,4 @@ Change `W` to 1 and the output becomes `True False False True`. The car then acc
 
 <span id="ref-7"></span>\[7\] Leu, P., Camurati, G., Heinrich, A., Roeschlin, M., Anliker, C., Hollick, M., Capkun, S., & Classen, J. (2021). _Ghost Peak: Practical distance reduction attacks against HRP UWB ranging_. arXiv:2111.05313. [https://arxiv.org/abs/2111.05313](https://arxiv.org/abs/2111.05313)
 
-_Cover photo: "Flipper Zero" by Turbospok, CC BY-SA 4.0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flipper_Zero.jpg). Cropped._
+_Cover photo: "Love padlocks on the Butchers' Bridge (Ljubljana)" by Petar Milošević, CC BY-SA 4.0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Love_padlocks_on_the_Butchers%27_Bridge_%28Ljubljana%29.jpg). Cropped._
