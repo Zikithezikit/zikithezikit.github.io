@@ -4,23 +4,24 @@ author: yoav
 description: "MCP is JSON-RPC 2.0 between an AI application and a server that offers tools, resources and prompts. One real exchange from a 19-line Python server, message by message."
 date: 2026-02-08 07:00:00 +0200
 lang: en
-categories: [AI, Development, Protocols]
+categories: [ai, protocols]
 tags: [mcp, model-context-protocol, json-rpc, llm-tools, python, stdio]
 pin: false
 math: false
 mermaid: true
+media_subpath: /assets/images/2026-02-08-model-context-protocol/
 image:
-   path: /assets/images/mcp-architecture.jpg
-   alt: Model Context Protocol Architecture Diagram
+  path: cover.jpg
+  alt: "Green pins joined by yellow thread on a green board, with one path between the pins marked in red thread"
 ---
 
 ## 01. The question
 
-An AI application is only as useful as what it can reach: files, a database, an issue tracker. Each of those has its own API. Without a shared protocol, every application needs its own integration for every source. Anthropic described the problem this way when it announced MCP on 25 November 2024: each new data source needs its own custom implementation [\[1\]](#ref-1).
+An AI application has to reach things: files, a database, an issue tracker. Each of those has its own API. Without a shared protocol, every application needs its own integration for every source. Anthropic described the problem this way when it announced MCP on 25 November 2024: each new data source needs its own custom implementation [\[1\]](#ref-1).
 
 The Model Context Protocol (MCP) is an open protocol for that connection. The specification says it takes some inspiration from the Language Server Protocol, which does the same job for programming languages and editors [\[2\]](#ref-2).
 
-MCP is not an AI model and not a context manager. It is a message format. A server says what it can do, and an application asks it to do it.
+MCP is a message format. A server says what it can do, and an application asks it to do it. There is no model in it, and it does not decide what a model sees.
 
 > Messages marked "measured" are from my own run of a Python server with `mcp` 2.3.0, speaking protocol revision 2026-07-28. Earlier revisions differ, and section 04 lists how.
 {: .prompt-info }

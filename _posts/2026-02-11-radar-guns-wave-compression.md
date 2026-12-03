@@ -4,14 +4,15 @@ author: yoav
 description: "A radar gun reads speed from the frequency shift of a microwave echo. At 24.150 GHz and 100 km/h the shift is 4,475 Hz, and a 20 degree angle makes the gun read 6% low."
 date: 2026-02-11 12:00:00 +0200
 lang: en
-categories: [Physics, Technology, Law Enforcement]
+categories: [physics, radar]
 tags: [radar, doppler-effect, speed-gun, physics, python]
 pin: false
 math: true
 mermaid: false
+media_subpath: /assets/images/2026-02-11-radar-guns-wave-compression/
 image:
-   path: /assets/images/radar-gun-speed-detection.jpg
-   alt: Police radar gun measuring vehicle speed using Doppler effect
+  path: cover.jpg
+  alt: "An opened radar gun on an electronics bench: a copper horn antenna, a microwave module and circuit boards with a three-digit display"
 ---
 
 ## 01. The question
@@ -96,6 +97,9 @@ The gun does not know $$\theta$$, so it reads $$v \cos\theta$$ as the speed. The
 | 45° | 0.7071 | 3,165 | 70.7 | 29.3 |
 | 60° | 0.5000 | 2,238 | 50.0 | 50.0 |
 
+![Curve of the gun's reading against the angle for a car at 100 km/h: 100.0 at 0 degrees, 99.6 at 5, 98.5 at 10, 94.0 at 20, 86.6 at 30, 70.7 at 45 and 50.0 at 60](angle.png){: w="1200" h="750" .shadow }
+_The table as a curve. Formula values, not measurements of a real gun._
+
 Take a gun 5 m beside the lane aimed at a car 30 m down the road. Both distances are made up. The angle is $$\arctan(5/30) = 9.5°$$, $$\cos\theta = 0.9864$$, and the gun reads 98.6 km/h for a car doing 100.
 
 For a stationary gun the error always favors the driver, which is why training plans tell the operator to stand close to the road and aim straight along it [\[1\]](#ref-1). The angle also changes as the car gets closer, so the reading can fall as the car approaches [\[1\]](#ref-1).
@@ -141,3 +145,5 @@ Output:
 <span id="ref-3"></span>\[3\] Wikipedia. _Doppler radar_, section "Frequency variation". Accessed 28 November 2026. [https://en.wikipedia.org/wiki/Doppler_radar](https://en.wikipedia.org/wiki/Doppler_radar)
 
 <span id="ref-4"></span>\[4\] NIST. _CODATA value: speed of light in vacuum_. [https://physics.nist.gov/cgi-bin/cuu/Value?c](https://physics.nist.gov/cgi-bin/cuu/Value?c)
+
+_Cover photo: "Radar Gun Electronics" by Dennis van Zuijlekom, CC BY-SA 2.0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Radar_Gun_Electronics.jpg). Cropped._

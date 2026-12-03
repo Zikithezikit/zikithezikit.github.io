@@ -4,14 +4,15 @@ author: yoav
 description: "A learned image codec saves 59.8% of the bits JPEG uses at equal PSNR on the Kodak images. The maths behind it: entropy, the rate-distortion function, a loss of rate plus λ times distortion, and a model that predicts probabilities."
 date: 2026-02-17 12:00:00 +0200
 lang: en
-categories: [AI, Technology, Data Science]
+categories: [machine-learning, compression]
 tags: [data-compression, information-theory, entropy, rate-distortion, learned-compression, machine-learning]
 pin: false
 math: true
 mermaid: false
+media_subpath: /assets/images/2026-02-17-ai-data-compression/
 image:
-    path: /assets/images/ai-data-compression.jpg
-    alt: AI-powered data compression neural network visualization
+  path: cover.jpg
+  alt: "Two macaws, one blue and yellow and one red: image 23 of the Kodak test set that image codecs are compared on"
 ---
 
 ## 01. The question
@@ -19,8 +20,6 @@ image:
 A photo is millions of numbers. Sending them as they are costs bits, and most of those bits carry nothing new. Compression sends fewer.
 
 There are two kinds. Lossless compression gives back exactly the input. Lossy compression gives back something close and drops the rest. Both need a probability for each thing they might have to send. A neural network is a good way to produce those probabilities.
-
-This post covers three things: how many bits a source needs, what a small loss of quality buys, and how a learned image codec is built and trained on top of that. It ends with language models, which use the same idea on text.
 
 > Numbers marked "made up" were chosen for the example. Every other computed number was printed by a short Python script, `toy.py`, kept in the site repository. Numbers with a citation come from the cited paper.
 {: .prompt-info }
@@ -111,6 +110,9 @@ Take $$\sigma^2 = 4$$ and $$D = 1$$. Then $$R = \tfrac{1}{2}\log_2 4 = 1$$ bit p
 | $$R(D)$$ in bits | 0.00 | 0.50 | 1.00 | 1.50 | 2.00 |
 
 Each halving of $$D$$ costs half a bit. Put differently, each extra bit divides $$D$$ by 4: $$D = 1.0$$ at 1 bit and $$D = 0.25$$ at 2 bits. At $$D = \sigma^2$$ the rate is 0, because outputting the mean gives that distortion for free.
+
+![Curve of the rate R against the distortion D for a Gaussian source with variance 4: 2 bits at D = 0.25, 1.5 at 0.5, 1 at 1, 0.5 at 2 and 0 at D = 4 and above](rate-distortion.png){: w="1200" h="750" .shadow }
+_The table as a curve. Below the curve no code exists._
 
 ### Several components
 
@@ -234,6 +236,9 @@ Minnen et al. report the average rate saving of each codec against JPEG (4:2:0) 
 
 _Source: Figure 11 of the paper [\[8, p. 15\]](#ref-8). Against BPG (4:4:4) the combined model saves 8.41% [\[8, p. 15\]](#ref-8)._
 
+![Bars of bits saved against JPEG at equal PSNR: WebP 32.06%, JPEG 2000 38.02%, the scale hyperprior 52.52%, BPG 56.19% and the hyperprior with autoregressive context 59.84%](savings.png){: w="1200" h="735" .shadow }
+_The table as bars. Blue bars are learned codecs._
+
 The hyperprior alone, trained for squared error, came close to BPG and was better at higher bit rates [\[7, p. 7\]](#ref-7).
 
 ## 07. Is a language model a compressor?
@@ -306,3 +311,5 @@ The output I got:
 <span id="ref-8"></span>\[8\] Minnen, D., Ballé, J., & Toderici, G. (2018). _Joint autoregressive and hierarchical priors for learned image compression_. NeurIPS 2018. arXiv:1809.02736. [https://arxiv.org/abs/1809.02736](https://arxiv.org/abs/1809.02736)
 
 <span id="ref-9"></span>\[9\] Li, Z., Huang, C., Wang, X., Hu, H., Wyeth, C., Bu, D., Yu, Q., Gao, W., Liu, X., & Li, M. (2025). _Lossless data compression by large models_. Nature Machine Intelligence. arXiv:2407.07723. [https://arxiv.org/abs/2407.07723](https://arxiv.org/abs/2407.07723)
+
+_Cover photo: image 23 of the Kodak Lossless True Color Image Suite, the 24 test images of section 06, from [r0k.us/graphics/kodak](https://r0k.us/graphics/kodak/). Cropped._

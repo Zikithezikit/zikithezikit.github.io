@@ -4,14 +4,15 @@ author: yoav
 description: "A car remote sends a code that changes on every press, and the car accepts a small window of counters. A toy rolling code in Python shows why a replay fails and a missed press still works, then the published weak points: short keys and relay attacks."
 date: 2026-02-10 12:00:00 +0200
 lang: en
-categories: [Security, Automotive, Cryptography]
+categories: [security, automotive]
 tags: [car-keys, rolling-codes, keyless-entry, relay-attacks, hmac, python]
 pin: false
 math: true
 mermaid: false
+media_subpath: /assets/images/2026-02-10-car-keys-encryption/
 image:
-   path: /assets/images/car-keys-encryption.jpg
-   alt: Modern car key encryption technology
+  path: cover.jpg
+  alt: "A Flipper Zero, a white handheld radio tool. Its orange screen reads Scanning at 433.92 MHz, a band many car remotes use"
 ---
 
 ## 01. The question
@@ -101,6 +102,9 @@ The toy copies the rule with a resynchronization window of $$R = 64$$:
 _Same run, continued. Press 14 is 10 counters ahead of 4, outside $$W = 4$$ and inside $$R = 64$$._
 
 Press 14 opens nothing. Press 15 is the next counter after the held one, so the car accepts it and moves its window to 15.
+
+![Two rows of counters 1 to 16. With the car at counter 1, counters 2 to 5 are accepted, so press 4 opens the car. With the car at counter 4, counters 1 to 4 are rejected, 5 to 8 are accepted, and press 14 is held until press 15 follows](window.png){: w="2010" h="734" .shadow }
+_The windows of the toy. Each accepted code moves the window forward, and it never moves back._
 
 > The window rules are a design choice, and a wrong rule is a flaw. CVE-2021-46145, published on 6 January 2022, describes a replay attack for unlocking on 2012 Honda Civic key fobs. The entry ties it to a non-expiring rolling code and counter resynchronization [\[4\]](#ref-4).
 {: .prompt-warning }
@@ -224,3 +228,5 @@ Change `W` to 1 and the output becomes `True False False True`. The car then acc
 <span id="ref-6"></span>\[6\] Eisenbarth, T., Kasper, T., Moradi, A., Paar, C., Salmasizadeh, M., & Manzuri Shalmani, M. T. (2008). _Physical cryptanalysis of KeeLoq code hopping applications_. IACR Cryptology ePrint Archive, 2008/058. [https://eprint.iacr.org/2008/058](https://eprint.iacr.org/2008/058)
 
 <span id="ref-7"></span>\[7\] Leu, P., Camurati, G., Heinrich, A., Roeschlin, M., Anliker, C., Hollick, M., Capkun, S., & Classen, J. (2021). _Ghost Peak: Practical distance reduction attacks against HRP UWB ranging_. arXiv:2111.05313. [https://arxiv.org/abs/2111.05313](https://arxiv.org/abs/2111.05313)
+
+_Cover photo: "Flipper Zero" by Turbospok, CC BY-SA 4.0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flipper_Zero.jpg). Cropped._
