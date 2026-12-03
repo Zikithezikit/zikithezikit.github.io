@@ -4,14 +4,15 @@ author: yoav
 description: "Direct-sequence spread spectrum gains the ratio of chip rate to data rate against interference: 43.11 dB for a 50 bit/s signal sent at 1,023,000 chips a second. The maths by hand, and what it means for a jammer's power."
 date: 2026-02-09 12:00:00 +0200
 lang: en
-categories: [RF, Security, Embedded Systems]
+categories: [radio, signal-processing]
 tags: [rf, jamming, spread-spectrum, direct-sequence, frequency-hopping, processing-gain]
 pin: false
 math: true
 mermaid: false
+media_subpath: /assets/images/2026-02-09-rf-active-interference/
 image:
-  path: /assets/images/rf-jet-interference.jpg
-  alt: Modern military aircraft with advanced RF systems
+  path: cover.jpg
+  alt: "Illustration of a fighter jet flying through dark red clouds"
 ---
 
 ## 01. What does interference do to a receiver?
@@ -60,6 +61,9 @@ The first term is the data. The second is what the interferer leaves behind. Her
 | −1 | 2, 2, 4, 2, 4, 2, 2, 4 | −0.25 | −1, right |
 
 _Computed with `toy.py`. The code and the interferer are made up for the example._
+
+![Three rows of 8 bars for a data bit of −1: the code, the received chips 2, 2, 4, 2, 4, 2, 2, 4, and their products with the code, which add up to −2 and average −0.25](despread.png){: w="1200" h="840" .shadow }
+_The −1 row of the table, chip by chip._
 
 Without spreading, one sample per bit carries the same interferer. A bit of −1 arrives as $$-1 + 3 = 2$$ and is read as +1. That is wrong.
 

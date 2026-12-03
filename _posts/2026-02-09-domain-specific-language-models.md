@@ -4,14 +4,15 @@ author: yoav
 description: "A domain-specific language model is a general model adapted to one field, by training from scratch, continuing pretraining, fine-tuning or retrieval. What each costs, with numbers from BloombergGPT, Code Llama and Med-PaLM."
 date: 2026-02-09 12:00:00 +0200
 lang: en
-categories: [AI, Machine Learning, Enterprise]
+categories: [machine-learning, language-models]
 tags: [domain-specific-models, language-models, fine-tuning, continued-pretraining, retrieval-augmented-generation, llm]
 pin: false
 math: false
 mermaid: false
+media_subpath: /assets/images/2026-02-09-domain-specific-language-models/
 image:
-   path: /assets/images/domain-specific-ai.jpg
-   alt: Domain-Specific Language Model Architecture
+  path: cover.jpg
+  alt: "Comic-book drawing of the Batcomputer in the Batcave, labelled as the world's most powerful computer system"
 ---
 
 ## 01. The question
@@ -24,7 +25,7 @@ The answer has a name: a domain-specific language model (DSLM). It is a language
 - Med-PaLM, for medical questions. Built by adapting an existing 540-billion-parameter model [\[2\]](#ref-2).
 - Code Llama, for programming. Built from Llama 2 [\[3\]](#ref-3).
 
-There is no single recipe. The three models above were built in three different ways. This post lists the ways, gives the numbers the papers report for each, and ends with a short decision example.
+There is no single recipe. The three models above were built in three different ways.
 
 > Every number comes from a cited paper, or is marked "made up for the example". Scores are the authors' own and are not comparable across papers.
 {: .prompt-info }
@@ -53,7 +54,7 @@ The model did not read all of it. Training stopped after 139,200 steps, about 53
 
 The paper's claim is that the mix gives a model that outperforms existing models on financial tasks, and is on par or better on general benchmarks [\[1, p. 4\]](#ref-1). The authors also say they built what they call the largest domain-specific dataset yet [\[1, p. 4\]](#ref-1).
 
-Two things follow from the numbers. The corpus is hundreds of billions of tokens. And the paper says Bloomberg's analysts had collected financial documents over forty years [\[1, p. 4\]](#ref-1). Most teams do not have a corpus like that.
+The corpus is hundreds of billions of tokens, and the paper says Bloomberg's analysts had collected financial documents over forty years [\[1, p. 4\]](#ref-1). Most teams do not have a corpus like that.
 
 ## 04. What does continued pretraining cost?
 
@@ -93,7 +94,7 @@ Retrieval leaves the weights alone. The document store can be read and updated w
 
 In the original paper, the store is a dense vector index of Wikipedia and the model is a pretrained sequence-to-sequence model. On three open-domain question answering tasks it beat parametric-only models. Its generated text was more specific, more diverse and more factual than a parametric-only baseline [\[6\]](#ref-6).
 
-Retrieval has limits. They follow from how it works. If the right passage is not fetched, the model has nothing to use. And a passage can only give facts. It does not teach the model the field's vocabulary or its way of reasoning. This is my reasoning, not a result from the paper.
+Retrieval has limits that follow from how it works. If the right passage is not fetched, the model has nothing to use. And a passage can only give facts. It does not teach the model the field's vocabulary or its way of reasoning. This is my reasoning, not a result from the paper.
 
 ## 07. How do the four compare?
 
@@ -110,11 +111,14 @@ The methods can be combined. BloombergGPT's paper contrasts its approach with mo
 
 ## 08. Which one to pick?
 
-A decision example. Everything in it is made up for the example.
+Here is one decision, worked through. Everything in it is made up.
 
 A support team has 5,000 runbook pages. Each page averages 2,000 tokens. The pages change every week. The team wants answers that point to the page they came from.
 
 The corpus is 5,000 × 2,000 = 10,000,000 tokens. BloombergGPT's financial data alone is 363 billion tokens [\[1, p. 1\]](#ref-1). That is 363,000,000,000 / 10,000,000 = 36,300 times more. Training from scratch is out, and so is continued pretraining on a corpus this small. I assume 10 million tokens is too little for it, based on the sizes in sections 03 and 04. No paper gives a minimum.
+
+![Bars of token counts on a log scale: Llama 2 pretraining 2 trillion, Code Llama 70B 1 trillion on top, BloombergGPT 709 billion available and 569 billion trained on, Code Llama 7B to 34B 500 billion on top, and the made-up 5,000 runbook pages 10 million](tokens.png){: w="1200" h="735" .shadow }
+_Token counts from the BloombergGPT and Code Llama papers. The runbook bar is made up._
 
 The steps:
 

@@ -4,14 +4,15 @@ author: yoav
 description: "A Schnorr proof shows you know x behind y = g^x with three numbers: a commitment, a challenge and a response. Worked by hand in a group of 11 elements, including how one reused nonce gives x away."
 date: 2026-02-21 10:00:00 +0200
 lang: en
-categories: [Cryptography, Mathematics, Security]
+categories: [cryptography, zero-knowledge]
 tags: [zero-knowledge, schnorr, fiat-shamir, discrete-logarithm, cryptography, python]
 pin: false
 math: true
 mermaid: false
+media_subpath: /assets/images/2026-02-21-zero-knowledge-proofs-schnorr/
 image:
-   path: /assets/images/zkp-schnorr.jpg
-   alt: Zero Knowledge Proofs concept illustration
+  path: cover.jpg
+  alt: "The mouth of a cave in a limestone cliff above green water, with a small boat of visitors at the entrance"
 ---
 
 ## 01. The question
@@ -40,7 +41,7 @@ Alice walks in and picks a side. Bob waits outside and cannot see which one. The
 - If Alice has the key to the door, she can always do it. She walks through the door when she has to switch sides.
 - If she does not, she succeeds only when Bob happens to shout the side she entered. That is one chance in 2.
 
-After $$n$$ rounds a cheater survives with probability $$2^{-n}$$. For $$n = 20$$ that is 1 in 1,048,576 (formula).
+After $$n$$ rounds a cheater survives with probability $$2^{-n}$$. For $$n = 20$$ that is 1 in 1,048,576.
 
 Suppose Bob films every round. The film proves nothing to a third person, because Alice and Bob could have agreed on the sides in advance and staged it. A record that anyone could fake carries no information about the key. Section 07 makes the same point with numbers.
 
@@ -130,6 +131,9 @@ $$
 $$
 
 Both sides are 18, so the verifier accepts. The verifier saw $$t = 16$$, $$c = 5$$ and $$s = 6$$. It never saw $$k$$ or $$x$$.
+
+![The prover sends the commitment t = 16, the verifier answers with the challenge c = 5, and the prover sends the response s = 6. The verifier checks that 2 to the 6 and 16 times 13 to the 5 are both 18 modulo 23](three-moves.png){: w="1872" h="908" .shadow }
+_One run of the protocol in the toy group. Only t, c and s cross the wire._
 
 ## 07. Why the verifier cannot find x
 
@@ -266,3 +270,5 @@ The output is `True`, then `False`.
 <span id="ref-5"></span>\[5\] Fiat, A., & Shamir, A. (1986). How to prove yourself: practical solutions to identification and signature problems. In _Advances in Cryptology: CRYPTO '86_ (pp. 186-194). Springer. [https://doi.org/10.1007/3-540-47721-7_12](https://doi.org/10.1007/3-540-47721-7_12)
 
 <span id="ref-6"></span>\[6\] Wuille, P., Nick, J., & Ruffing, T. _BIP 340: Schnorr signatures for secp256k1_. [https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki)
+
+_Cover photo: "Puerto Princesa Underground River" by shankar s., CC BY 2.0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Puerto_Princesa_Underground_River_%289165601186%29.jpg). Cropped._

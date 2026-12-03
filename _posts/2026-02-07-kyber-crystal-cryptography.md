@@ -4,14 +4,15 @@ author: yoav
 description: "ML-KEM, the NIST standard derived from Kyber, builds a shared key from noisy linear equations. A 3-dimensional toy shows the whole round trip by hand. The real ML-KEM-768 public key is 1,184 bytes."
 date: 2026-02-07 12:00:00 +0200
 lang: en
-categories: [Cryptography, Security, Quantum Computing]
+categories: [cryptography, post-quantum]
 tags: [ml-kem, kyber, post-quantum-cryptography, lattice-cryptography, learning-with-errors, key-encapsulation, nist, python]
 pin: false
 math: true
 mermaid: false
+media_subpath: /assets/images/2026-02-07-kyber-crystal-cryptography/
 image:
-   path: /assets/images/quantum-cryptography-kyber.jpg
-   alt: Image of Kyber Crystals from Star Wars
+  path: cover.jpg
+  alt: "A dark cave lit by glowing blue crystals, like the kyber crystals of Star Wars that the scheme is named after"
 ---
 
 ## 01. The question
@@ -25,9 +26,9 @@ ML-KEM is the replacement NIST standardised in FIPS 203, published on 13 August 
 3. Bob sends the ciphertext to Alice.
 4. Alice uses the ciphertext and her decapsulation key to compute the same shared secret key.
 
-This post shows the idea inside, with a toy small enough to compute by hand. Then it lists what the real scheme changes.
+The idea inside fits in a toy small enough to compute by hand. Section 06 lists what the real scheme changes.
 
-> The toy numbers are made up for the example. Sizes and parameters of ML-KEM come from FIPS 203 and carry a page number. Anything marked "my calculation" is arithmetic I did on those values.
+> The toy numbers are made up. Sizes and parameters of ML-KEM come from FIPS 203, with the page.
 {: .prompt-info }
 
 ## 02. Where does Kyber come from?
@@ -59,7 +60,7 @@ Everyone sees $$\mathbf{A}$$ and $$\mathbf{b}$$. Only the key owner knows $$\mat
 
 ML-KEM uses a variant called Module-LWE (MLWE). The numbers in $$\mathbf{s}$$, $$\mathbf{A}$$ and $$\mathbf{e}$$ are replaced by polynomials from a ring $$R_q$$ [\[2, p. 13\]](#ref-2). Section 06 gives the sizes. The structure of the equations stays the same.
 
-The scheme is believed to be secure, not proven. FIPS 203 says it is "believed" to be secure, even against adversaries with a quantum computer [\[2, p. i\]](#ref-2).
+Nobody has proved the scheme secure. FIPS 203 says it is "believed" to be secure, even against adversaries with a quantum computer [\[2, p. i\]](#ref-2).
 
 ## 04. How do two parties end up with the same bit?
 
@@ -151,6 +152,9 @@ $$
 
 The distance from 52 to 0 is 45. The distance from 52 to 48 is 4. The nearer one is 48, so Alice reads the bit 1.
 
+![A number line from 0 to 96. Values from 25 to 72 read as the bit 1 and the rest read as the bit 0. Alice's value 52 is 4 away from 48 and reads as 1. With the bit 0 the value is 4 and reads as 0](decode-line.png){: w="1701" h="590" .shadow }
+_The toy's decoding rule. The noise moved each value 4 steps from its encoding. It has to pass 24 to flip the bit._
+
 The noise in $$w$$ is $$52 - 48 = 4$$. The formula from section 04 gives the same value:
 
 $$
@@ -159,13 +163,13 @@ $$
 
 ### Will it always decode?
 
-Every entry of $$\mathbf{e}$$, $$\mathbf{r}$$, $$\mathbf{s}$$, $$\mathbf{e}_1$$ and $$e_2$$ is in $$\{-1, 0, 1\}$$. So the noise is at most $$3 + 1 + 3 = 7$$ in absolute value. That is below $$q/4 = 24.25$$ (my calculation).
+Every entry of $$\mathbf{e}$$, $$\mathbf{r}$$, $$\mathbf{s}$$, $$\mathbf{e}_1$$ and $$e_2$$ is in $$\{-1, 0, 1\}$$. So the noise is at most $$3 + 1 + 3 = 7$$ in absolute value. That is below $$q/4 = 24.25$$.
 
-I also ran every choice of $$\mathbf{r}$$, $$\mathbf{e}_1$$, $$e_2$$ and bit for this key: $$3^3 \cdot 3^3 \cdot 3 \cdot 2 = 4{,}374$$ encryptions. All 4,374 decoded correctly (measured with `_figures/2026-02-07-kyber-crystal-cryptography/toy.py` in the site repository).
+I also ran every choice of $$\mathbf{r}$$, $$\mathbf{e}_1$$, $$e_2$$ and bit for this key: $$3^3 \cdot 3^3 \cdot 3 \cdot 2 = 4{,}374$$ encryptions. All 4,374 decoded correctly. The script is `_figures/2026-02-07-kyber-crystal-cryptography/toy.py` in the site repository.
 
-### What the toy does not have
+### Why the toy is not secure
 
-The toy is not secure. With $$n = 3$$ there are only 27 ternary secrets. A loop over all of them, keeping those where $$\mathbf{b} - \mathbf{A}\mathbf{s}$$ has every entry in $$\{-1, 0, 1\}$$, returns exactly one: $$\mathbf{s} = (1, -1, 1)$$. At the real sizes the search space and the lattice problem are far larger, and the standard bases its claim on the hardness of MLWE [\[2, p. 13\]](#ref-2).
+With $$n = 3$$ there are only 27 ternary secrets. A loop over all of them, keeping those where $$\mathbf{b} - \mathbf{A}\mathbf{s}$$ has every entry in $$\{-1, 0, 1\}$$, returns exactly one: $$\mathbf{s} = (1, -1, 1)$$. At the real sizes the search space and the lattice problem are far larger, and the standard bases its claim on the hardness of MLWE [\[2, p. 13\]](#ref-2).
 
 ## 06. What does ML-KEM change?
 
@@ -176,7 +180,7 @@ Four things, all from FIPS 203.
 - **Compression.** The ciphertext parts $$\mathbf{u}$$ and $$v$$ are compressed with parameters $$d_u$$ and $$d_v$$. The ciphertext is $$32(d_u k + d_v)$$ bytes [\[2, p. 30\]](#ref-2).
 - **A transform on top.** ML-KEM first builds an encryption scheme from MLWE, then applies the Fujisaki-Okamoto transform to get a KEM. The result is secure in a significantly more general attack model than the encryption scheme alone, and is believed to be IND-CCA2 secure [\[2, p. 13\]](#ref-2).
 
-For ML-KEM-768 the formulas reproduce the sizes in the standard. The encapsulation key is $$384k + 32 = 1{,}184$$ bytes (the formula is from Algorithm 14 [\[2, p. 30\]](#ref-2)). The ciphertext is $$32(10 \cdot 3 + 4) = 1{,}088$$ bytes, with $$d_u = 10$$ and $$d_v = 4$$ (my calculation).
+For ML-KEM-768 the formulas reproduce the sizes in the standard. The encapsulation key is $$384k + 32 = 1{,}184$$ bytes (the formula is from Algorithm 14 [\[2, p. 30\]](#ref-2)). The ciphertext is $$32(10 \cdot 3 + 4) = 1{,}088$$ bytes, with $$d_u = 10$$ and $$d_v = 4$$.
 
 ## 07. How big are the keys?
 
@@ -190,7 +194,7 @@ Sizes in bytes, from Tables 2 and 3 of FIPS 203 [\[2, p. 39\]](#ref-2):
 
 The standard claims security category 1, 3 and 5 for the three sets, in that order, and NIST recommends ML-KEM-768 as the default [\[2, p. 40\]](#ref-2). The Kyber authors recommend the same set, and recommend using Kyber together with an established pre-quantum scheme such as elliptic-curve Diffie-Hellman [\[6\]](#ref-6).
 
-An RSA-2048 public key contains a 2,048-bit modulus, which is 256 bytes (formula: 2,048 / 8). The ML-KEM-768 encapsulation key is 1,184 bytes, about 4.6 times as large (my calculation). This post gives no timings. I did not measure them, and the reference implementations report cycle counts per platform [\[6\]](#ref-6).
+For scale, the modulus of an RSA-2048 public key is 2,048 / 8 = 256 bytes. The ML-KEM-768 encapsulation key is 1,184 bytes, about 4.6 times as large. I did not measure speed. The reference implementations report cycle counts per platform [\[6\]](#ref-6).
 
 ## 08. What software has it?
 
@@ -238,7 +242,7 @@ print(b, u, v, w)                                # [83, 64, 7] [10, 64, 4] 2 52
 print(1 if abs(w - half) < min(w, q - w) else 0) # 1
 ```
 
-Set `bit` to 0 and `w` becomes 4, nearest to 0, so the script prints 0 (measured). Set `r` to `[30, 1, 0]` and the noise passes 24: both bits then decode wrongly (measured).
+Set `bit` to 0 and `w` becomes 4, nearest to 0, so the script prints 0. Set `r` to `[30, 1, 0]` and the noise passes 24. Both bits then decode wrongly.
 
 ## Sources
 
