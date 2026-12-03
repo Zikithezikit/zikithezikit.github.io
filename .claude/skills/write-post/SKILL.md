@@ -63,7 +63,7 @@ math: true                         # only if the post has $$...$$
 mermaid: false
 media_subpath: /assets/images/<slug>/
 image:
-  path: cover.png
-  alt: "What the cover shows, in words, with its key number"
+  path: cover.jpg
+  alt: "What the cover photo shows, in words"
 ---
 ```

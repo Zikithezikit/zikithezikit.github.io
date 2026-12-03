@@ -10,8 +10,8 @@ math: {{MATH}}
 mermaid: false
 media_subpath: /assets/images/{{SLUG}}/
 image:
-  path: cover.png
-  alt: "What the cover shows, in words, with its key number"
+  path: cover.jpg
+  alt: "What the cover photo shows, in words"
 ---
 
 <!-- Voice and structure: .claude/skills/write-post. Delete these comments as you go. -->
