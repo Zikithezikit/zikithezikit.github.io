@@ -3,7 +3,6 @@
 Prices are book rates checked in December 2026: Supermarker for everything except Psagot (Financa),
 and the Interactive Brokers price pages. The investor (2,000 shekels a month) is made up.
 """
-import re
 import sys
 from pathlib import Path
 
@@ -72,11 +71,6 @@ def tables():
             print(f"| {name} | {n(month, 2)} ₪ | {n(12 * month + AVG * custody_us / 100)} ₪ |")
 
 
-def rtl(s):
-    """shortcut: matplotlib has no bidi, so reverse the string and restore number and Latin runs."""
-    return re.sub(r"[0-9A-Za-z.,%]+", lambda m: m.group()[::-1], s[::-1])
-
-
 def chart():
     import matplotlib.pyplot as plt
     import numpy as np
@@ -87,20 +81,20 @@ def chart():
     for name, color in (("בנק לאומי", "red"), ("מיטב טרייד", "gold"), ("פסגות טרייד", "blue")):
         _, pct, minimum, *_ = next(a for a in ACCOUNTS if a[0] == name)
         ax.plot(x, np.maximum(x * pct / 100, minimum) / x * 100, color=bs.COLORS[color], lw=2.2,
-                label=rtl(f"{name}: {pct}%, מינימום {minimum:g} ₪"))
+                label=bs.rtl(f"{name}: {pct}%, מינימום {minimum:g} ₪"))
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xticks([200, 500, 1000, 2000, 5000, 10000, 20000], ["200", "500", "1,000", "2,000", "5,000", "10,000", "20,000"])
     ax.set_yticks([0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10], ["0.05%", "0.1%", "0.2%", "0.5%", "1%", "2%", "5%", "10%"])
     ax.minorticks_off()
-    ax.set_xlabel(rtl("גודל העסקה בשקלים"))
-    ax.set_ylabel(rtl("העמלה כאחוז מהעסקה"))
+    ax.set_xlabel(bs.rtl("גודל העסקה בשקלים"))
+    ax.set_ylabel(bs.rtl("העמלה כאחוז מהעסקה"))
     ax.legend(loc="upper right")
-    fig.suptitle(rtl("בעסקה קטנה משלמים את המינימום, לא את האחוז"), x=0.98, ha="right", fontsize=15, fontweight="bold")
+    fig.suptitle(bs.rtl("בעסקה קטנה משלמים את המינימום, לא את האחוז"), x=0.98, ha="right", fontsize=15, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     bs.save_png(fig, OUT / "minimum-fee.png",
                 alt="שלושה קווים של העמלה כאחוז מגודל העסקה: בעסקאות קטנות האחוז גבוה ויורד, ומסכום מסוים הוא נשאר קבוע",
-                caption="חישוב שלי לפי תעריפי הספר שבטבלה. שני הצירים לוגריתמיים.")
+                caption="חישוב שלי לפי תעריפי הספר שבסעיף 02. שני הצירים לוגריתמיים.")
 
 
 if __name__ == "__main__":

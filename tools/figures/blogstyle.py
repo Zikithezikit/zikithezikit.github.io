@@ -66,6 +66,12 @@ def apply():
     })
 
 
+def rtl(s):
+    """Hebrew text for a chart. shortcut: matplotlib has no bidi, so reverse and restore number and Latin runs."""
+    import re
+    return re.sub(r"[0-9A-Za-z.,%]+", lambda m: m.group()[::-1], s[::-1])
+
+
 def titles(fig, title, subtitle=None):
     fig.suptitle(title, x=0.02, ha="left", fontsize=15, fontweight="bold", color=COLORS["ink"])
     if subtitle:
@@ -83,6 +89,3 @@ def save_png(fig, path, alt=None, caption=None, dpi=150):
     plt.close(fig)
     _print_md(path, w, h, alt, caption)
     return w, h
-
-
-# ---------- diagrams (hand-written SVG) ----------
