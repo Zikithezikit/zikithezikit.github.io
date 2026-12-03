@@ -12,7 +12,7 @@ mermaid: false
 media_subpath: /assets/images/2026-02-21-zero-knowledge-proofs-schnorr/
 image:
   path: cover.jpg
-  alt: "The mouth of a cave in a limestone cliff above green water, with a small boat of visitors at the entrance"
+  alt: "Looking up from inside a narrow red sandstone canyon at a strip of blue sky"
 ---
 
 ## 01. The question
@@ -271,4 +271,4 @@ The output is `True`, then `False`.
 
 <span id="ref-6"></span>\[6\] Wuille, P., Nick, J., & Ruffing, T. _BIP 340: Schnorr signatures for secp256k1_. [https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki)
 
-_Cover photo: "Puerto Princesa Underground River" by shankar s., CC BY 2.0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Puerto_Princesa_Underground_River_%289165601186%29.jpg). Cropped._
+_Cover photo: "Lower Antelope Canyon November 2018 006" by King of Hearts, CC BY-SA 4.0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lower_Antelope_Canyon_November_2018_006.jpg). Cropped._
