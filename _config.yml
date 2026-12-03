@@ -16,10 +16,11 @@ timezone: Asia/Jerusalem
 
 title: Yoav Haimov # the main title
 
-tagline: This is my personal blog # it will display as the subtitle
+tagline: How things work, with the numbers # it will display as the subtitle
 
 description: >- # used by seo meta and the atom feed
-  Personal blog about things that interest me
+  Yoav Haimov's blog. Algorithms, cryptography, radio and Israeli personal finance,
+  each explained with a worked example and sources.
 
 # Fill in the protocol & hostname for your site.
 # E.g. 'https://username.github.io', note that it does not end with a '/'.
@@ -42,7 +43,7 @@ social:
     # Uncomment below to add more social links
     # - https://twitter.com/username # change to your Twitter homepage
     # - https://www.facebook.com/username
-    - https://www.linkedin.com/in/yoav-haimov
+    - https://www.linkedin.com/in/yoav-haimov-915ab7315
 
 # Site Verification Settings
 webmaster_verifications:
