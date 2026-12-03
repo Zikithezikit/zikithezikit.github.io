@@ -2,15 +2,13 @@
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "figures"))
 import blogstyle as bs  # noqa: E402
+from sketch import Sketch  # noqa: E402
 
 OUT = ROOT / "assets" / "images" / "{{SLUG}}"
-
-
-def cover():
-    bs.cover(OUT / "cover.png", title="Two to six words", kicker="the key number")
 
 
 def example_chart():
@@ -27,17 +25,17 @@ def example_chart():
 
 
 def example_diagram():
-    s = bs.Svg(900, 300, "What the diagram shows", "One line on how to read it")
-    a = s.box(60, 130, 200, 70, "input", fill="light_blue")
-    b = s.box(350, 130, 200, 70, "step", fill="light_green")
-    c = s.box(640, 130, 200, 70, "output", fill="light_gold")
-    s.arrow(a, b)
-    s.arrow(b, c, label="maybe")
-    s.save(OUT / "example.svg", alt="Input goes to a step, which produces the output")
+    s = Sketch()
+    s.text(0, 0, 840, 34, "What the diagram shows", size=22, bold=True)
+    a = s.box(0, 70, 200, 70, "<b>input</b>", "neutral")
+    b = s.box(320, 70, 200, 70, "<b>step</b><br><small>short detail</small>", "main")
+    c = s.box(640, 70, 200, 70, "<b>output</b>", "data")
+    s.arrow(a, b)   # straight arrows only between boxes in one row or one column
+    s.arrow(b, c)
+    s.save(HERE / "example.drawio", OUT / "example.png", alt="Input goes to a step, which produces the output")
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    cover()
     # example_chart()
     # example_diagram()

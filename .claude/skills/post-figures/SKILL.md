@@ -1,6 +1,6 @@
 ---
 name: post-figures
-description: Make the charts, diagrams and cover image for a post in the site's visual style, from a script kept in the repo. Use when a post needs a chart, a diagram, a cover/preview image, or when a figure needs fixing (labels, colors, sizes, alt text).
+description: Make the charts and hand-drawn diagrams for a post from a script kept in the repo, and pick its cover photo. Use when a post needs a chart, a diagram, a cover/preview image, or when a figure needs fixing (labels, colors, sizes, alt text).
 ---
 
 # Figures
@@ -9,7 +9,7 @@ Every figure is made by a script in `_figures/<slug>/make_figures.py` and writte
 `assets/images/<slug>/`. `_figures/` is not published (Jekyll skips folders starting with `_`)
 but is kept in git, so a figure can be fixed later by editing the script and rerunning it.
 
-Shared style: `tools/figures/blogstyle.py`.
+Shared style: `tools/figures/blogstyle.py` for charts, `tools/figures/sketch.py` for diagrams.
 
 ```bash
 python3 _figures/<slug>/make_figures.py
@@ -20,8 +20,8 @@ python3 _figures/<slug>/make_figures.py
 | Need | Make | Format |
 |---|---|---|
 | Measured or sourced numbers | chart (matplotlib + `blogstyle.apply()`) | PNG at 2x |
-| A process, a structure, a flow | diagram (`blogstyle.Svg`) | SVG |
-| The post's preview image | cover | PNG, exactly 1200 × 630 |
+| A process, a structure, a flow | hand-drawn diagram (`sketch.Sketch`, draw.io) | `.drawio` source in `_figures/<slug>/`, PNG at 2x |
+| The post's preview image | a photo, not a generated graphic | `cover.jpg`, 1200 × 630 or wider at the same ratio |
 
 Pick the chart type from the question: compare amounts, bars; change over x, lines;
 measured against predicted, dots with intervals and a reference line at 1.
@@ -32,11 +32,16 @@ measured against predicted, dots with intervals and a reference line at 1.
   blue `#2F6BFF`, green `#13805c`, gold `#c4972f`, red `#b8473d`, light fills
   `#e6eeff`, `#e8fbf3`, `#fff7dc`, `#f2f2f2`. Use the names in `blogstyle.COLORS`.
 - White background, no shadows or gradients in the image itself (the page adds `.shadow`).
-- Diagrams: rounded boxes, straight or 90° arrows, Arial for labels, Menlo for bits and code.
+- Diagrams: draw.io sketch style. Flat fills, 2px sketch outlines, the Architects Daughter font, one colour per
+  role (`neutral`, `main`, `data`, `fail`, `amber`). Arrows are horizontal or vertical only: line the boxes up,
+  or use `elbow()`. No gradients, shadows or curves. The export needs the draw.io desktop app.
 - Charts: title and a one-line subtitle in the figure, direct labels on bars and lines instead
   of a legend where possible, light horizontal grid only.
 - Label numbers on the chart the way the text writes them (8.99, not 8.9912).
-- The cover is readable at thumbnail size: two to six words and one visual. No paragraph.
+- The cover is one visually interesting photo or artwork loosely tied to the topic (a crystal cave for Kyber,
+  the Batcomputer for domain-specific models). It does not have to explain the post. No title cards, no generated
+  graphics. Prefer freely licensed sources (Wikimedia Commons, NASA), no watermarks. Crop to 1200:630, strip the
+  metadata, and when the licence asks for it add a `_Cover photo: ..._` credit line under the Sources.
 
 ## In the post
 

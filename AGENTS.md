@@ -12,7 +12,7 @@ Use the skills in `.claude/skills/`. Start with `write-post`; it calls the other
 | `write-post` | The whole workflow, voice and structure. Read `references/voice.md` before writing prose. |
 | `worked-example` | The by-hand toy example and the runnable "Try it" snippet. |
 | `math-latex` | Equations: `$$` rules, tables, Liquid clashes, macros. |
-| `post-figures` | Charts, diagrams and the cover, from scripts in `_figures/`. |
+| `post-figures` | Charts and draw.io diagrams from scripts in `_figures/`, and the cover photo. |
 | `humanize-post` | Final pass for AI-sounding prose. |
 
 The reference posts for style are `_posts/2026-11-15-ribbon-filters-pyribbon.md` and
