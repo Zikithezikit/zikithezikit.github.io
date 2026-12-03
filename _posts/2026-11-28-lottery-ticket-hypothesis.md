@@ -11,19 +11,19 @@ math: true
 mermaid: false
 media_subpath: /assets/images/lottery-ticket-hypothesis/
 image:
-  path: cover.png
-  alt: "Cover: the words Lottery Ticket Hypothesis and 7% of the weights, same accuracy, beside a 10 by 10 grid of squares where 7 are blue and 93 are grey, standing for the weights a mask keeps"
+  path: cover.jpg
+  alt: "Black and white photo of a fan of lottery tickets laid out for sale on a pavement"
 ---
 
 ## 01. The question
 
 A trained neural network can lose most of its weights and keep its accuracy. Han et al. pruned LeNet-300-100 on MNIST from 267,000 weights to 22,000. The test error went from 1.64% to 1.59% [\[1, p. 4\]](#ref-1).
 
-That raises a question. If 22,000 weights are enough, why train the other 245,000? The obvious experiment is to build the small network and train it from scratch. Frankle and Carbin sum up the usual outcome: the architectures that pruning finds are harder to train from the start, and reach lower accuracy than the original [\[2, p. 1\]](#ref-2). Han et al. had already advised keeping the surviving weights instead of re-initializing them [\[1, p. 3\]](#ref-1).
+If 22,000 weights are enough, why train the other 245,000? The obvious experiment is to build the small network and train it from scratch. Frankle and Carbin sum up the usual outcome: the architectures that pruning finds are harder to train from the start, and reach lower accuracy than the original [\[2, p. 1\]](#ref-2). Han et al. had already advised keeping the surviving weights instead of re-initializing them [\[1, p. 3\]](#ref-1).
 
 Frankle and Carbin changed one detail. After pruning, they did not draw new random weights for the survivors. They put each survivor back to the value it had before training started, and trained that. The small network then reached the accuracy of the big one. Their name for it is a winning ticket: the big network contains a small one whose starting values make training easy, and that small one won the initialization lottery.
 
-This post states the hypothesis precisely, does one prune-and-rewind round by hand on a 32-weight network, goes through what the papers measured, and then repeats the experiment myself in plain NumPy. The last sections cover where it stops working and what it is good for.
+Below, the hypothesis is stated precisely and one prune-and-rewind round is done by hand on a 32-weight network. Then come the papers' measurements and my own repeat of the experiment in plain NumPy. The last sections cover where it stops working and what it is good for.
 
 > Numbers marked "measured" come from my own runs, described in section 06 and in `_figures/lottery-ticket-hypothesis/` in the site's repository. Every other number cites a paper and a page.
 {: .prompt-info }
@@ -73,7 +73,7 @@ The statement only says that such a mask exists. The paper finds one with this p
 
 Repeating steps 2 to 4, each round pruning more, is iterative pruning. The paper uses it for everything after the first few plots, because it finds smaller tickets than pruning once [\[2, p. 5\]](#ref-2).
 
-![Diagram of one round: random weights theta 0 are trained, the smallest 20% of weights are pruned to make a mask, the survivors are rewound to theta 0, and the rewound network is retrained and pruned again; a control keeps the mask but draws fresh random weights](ticket-loop.svg){: w="900" h="470" .shadow }
+![Diagram of one round: random weights theta 0 are trained, the smallest 20% of weights are pruned to make a mask, the survivors are rewound to theta 0, and the rewound network is retrained and pruned again; a control keeps the mask but draws fresh random weights](ticket-loop.png){: w="1942" h="980" .shadow }
 _The procedure of Frankle and Carbin [\[2, p. 2\]](#ref-2), with the random-reinitialization control they use [\[2, p. 4\]](#ref-2)._
 
 The control matters as much as the procedure. Keep the mask and draw new random weights, giving $$f(x; m \odot \theta_0'')$$, where $$\theta_0''$$ comes from the same initialization distribution. If only the structure of the mask mattered, this network would do as well as the ticket. If the starting values matter, it should do worse.
@@ -210,8 +210,6 @@ Two limits of my run, both from the short training budget:
 - The controls reach their best validation loss at 1,330 to 1,500 iterations, at the end of training. They were still improving when training stopped, so their gap in speed is larger than the chart shows, and part of their gap in accuracy may close with longer training. In the paper the reinitialized network holds the original accuracy until 21.1% remains [\[2, p. 4\]](#ref-2). Mine falls below the dense accuracy at the first rounds, for example 97.69% against 97.92% at 64.1%. I think the budget is the reason, but I did not test that.
 - The tickets beat the dense mean by 0.26 points at 26.3%. To see if the dense network was simply undertrained, I trained it from the same 5 initializations for 6,000 iterations. At the early-stopping iteration it gets 97.97% (97.88 to 98.07), the same as before, and its validation minimum comes at about iteration 1,460 (1,200 to 1,700). At the end of the 6,000 iterations its accuracy is 98.18% (97.84 to 98.44). So the ticket at 26.3% matches a long-trained dense network and learns it sooner. I did not train tickets for longer, so I cannot say they generalize better.
 
-
-
 ## 07. Where it breaks, and late rewinding
 
 The paper itself reports where the recipe stops working. For VGG-19 on CIFAR-10, iterative pruning at the standard learning rate of 0.1 found no winning tickets, and the subnetworks did no better than the same subnetworks with random weights [\[2, p. 8\]](#ref-2). At 0.01 the usual pattern came back: subnetworks stayed within 1 percentage point of the original accuracy down to 3.5% of the weights, but did not match it. Linear warmup over 10,000 iterations made it possible to find tickets at 0.1, down to 1.5% of the weights [\[2, p. 8\]](#ref-2). For ResNet-18 the best tickets at the lower rate reached 89.5%, short of the 90.5% of the dense network at the standard rate, and the authors found no settings that gave winning tickets at 0.1 [\[2, p. 8\]](#ref-2).
@@ -314,3 +312,5 @@ python3 _figures/lottery-ticket-hypothesis/experiment.py           # 5 seeds, 16
 <span id="ref-7"></span>\[7\] Zhou, H., Lan, J., Liu, R., & Yosinski, J. (2019). _Deconstructing lottery tickets: Zeros, signs, and the supermask_. NeurIPS 2019. arXiv:1905.01067. [https://arxiv.org/abs/1905.01067](https://arxiv.org/abs/1905.01067)
 
 <span id="ref-8"></span>\[8\] Ramanujan, V., Wortsman, M., Kembhavi, A., Farhadi, A., & Rastegari, M. (2020). _What's hidden in a randomly weighted neural network?_ arXiv:1911.13299 (v2). [https://arxiv.org/abs/1911.13299](https://arxiv.org/abs/1911.13299)
+
+_Cover photo: lottery street sales by David Adam Kess, CC BY-SA 4.0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Street_sales%2C_author%2C_david_adam_kess_photography._lottery_street_sales%2C_scratch_tickets_for_sale%2C.jpg). Cropped._
