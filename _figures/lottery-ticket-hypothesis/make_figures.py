@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "figures"))
 import blogstyle as bs  # noqa: E402
+from sketch import Sketch  # noqa: E402
 
 OUT = ROOT / "assets" / "images" / "lottery-ticket-hypothesis"
 C = bs.COLORS
@@ -90,36 +91,25 @@ def early_stop_chart():
 
 
 def loop_diagram():
-    s = bs.Svg(900, 470, "One round of the lottery ticket procedure",
-               "Repeat until the mask is as sparse as you want. The original weights are kept the whole time.")
-    th0 = s.box(40, 100, 160, 76, "θ0", fill="light_blue", stroke="blue", sub="random initialization")
-    train = s.box(290, 100, 170, 76, "train", fill="light_gray", stroke="gray", sub="to completion, giving θT")
-    prune = s.box(560, 100, 170, 76, "prune", fill="light_gold", stroke="gold", sub="drop smallest 20% of |w|")
-    rewind = s.box(560, 250, 170, 76, "rewind", fill="light_green", stroke="green", sub="survivors back to θ0")
+    s = Sketch()
+    s.text(0, 0, 900, 34, "One round of the lottery ticket procedure", size=22, bold=True)
+    s.text(0, 34, 900, 26, "repeat until the mask is as sparse as you want. The original weights are kept the whole time",
+           size=14, color="muted")
+    th0 = s.box(30, 90, 180, 80, "<b>θ0</b><br><small>random initialization</small>", "main")
+    train = s.box(290, 90, 200, 80, "<b>train</b><br><small>to completion, giving θT</small>", "neutral")
+    prune = s.box(570, 90, 220, 80, "<b>prune</b><br><small>drop smallest 20% of |w|</small>", "amber")
+    rewind = s.box(570, 250, 220, 80, "<b>rewind</b><br><small>survivors back to θ0</small>", "data")
+    ctrl = s.box(290, 400, 500, 64, "<b>control</b><br><small>same mask m, fresh random weights θ′</small>", "fail", dashed=True)
     s.arrow(th0, train)
     s.arrow(train, prune)
-    s.arrow(prune, rewind)
-    s.text(660, 218, "mask m", size=12.5, color="muted", anchor="start")
-    # loop back: retrain the rewound network, then prune again
-    s.parts.append(
-        f'<defs><marker id="loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" '
-        f'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{C["green"]}"/></marker></defs>'
-        f'<path d="M560,288 H375 V176" fill="none" stroke="{C["green"]}" stroke-width="1.8" marker-end="url(#loop)"/>')
-    s.text(467, 280, "retrain m ⊙ θ0,", size=12.5, color="muted")
-    s.text(467, 306, "then prune again", size=12.5, color="muted")
-    # control
-    ctrl = s.box(290, 380, 440, 62, "control: same mask m, fresh random weights θ′", fill="light_gold", stroke="red")
-    s.parts.append(
-        f'<defs><marker id="ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" '
-        f'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{C["red"]}"/></marker></defs>'
-        f'<path d="M730,138 H800 V411 H730" fill="none" stroke="{C["red"]}" stroke-width="1.8" '
-        f'stroke-dasharray="6 5" marker-end="url(#ctl)"/>')
-    s.text(808, 260, "same", size=12.5, color="muted", anchor="start")
-    s.text(808, 278, "mask,", size=12.5, color="muted", anchor="start")
-    s.text(808, 296, "new", size=12.5, color="muted", anchor="start")
-    s.text(808, 314, "weights", size=12.5, color="muted", anchor="start")
-    del ctrl
-    return s.save(OUT / "ticket-loop.svg", alt=ALT["loop"], caption=CAPTION["loop"])
+    s.arrow(prune, rewind, side="down")
+    s.text(690, 195, 90, 30, "mask m", size=14, color="muted", align="left")
+    s.elbow(rewind, train, exit=(0, 0.5), entry=(0.5, 1), color="#5A9B4A")       # retrain, then prune again
+    s.text(400, 250, 160, 34, "retrain m ⊙ θ0,", size=14, color="muted")
+    s.text(400, 296, 160, 34, "then prune again", size=14, color="muted")
+    s.elbow(prune, ctrl, exit=(1, 0.5), entry=(1, 0.5), color="red", dashed=True)
+    s.text(826, 250, 120, 60, "same mask,<br>new weights", size=14, color="muted", align="left")
+    return s.save(HERE / "ticket-loop.drawio", OUT / "ticket-loop.png", alt=ALT["loop"], caption=CAPTION["loop"])
 
 
 def supermask_chart():
@@ -156,21 +146,6 @@ def supermask_chart():
     return bs.save_png(fig, OUT / "supermask.png", alt=ALT["supermask"], caption=CAPTION["supermask"])
 
 
-def cover():
-    import matplotlib.patches as mp
-
-    def draw(ax):
-        # 100 weights, 7 kept: the "7%" of the kicker
-        keep = {13, 24, 38, 51, 66, 72, 89}
-        for k in range(100):
-            i, j = divmod(k, 10)
-            ax.add_patch(mp.FancyBboxPatch(
-                (0.03 + j * 0.097, 0.9 - i * 0.097), 0.08, 0.08, boxstyle="round,pad=0,rounding_size=0.015",
-                fc=C["blue"] if k in keep else C["light_gray"], ec="none"))
-
-    bs.cover(OUT / "cover.png", title="Lottery Ticket\nHypothesis", kicker=COVER_KICKER, draw=draw)
-
-
 # text that depends on the measured numbers (checked against results.json)
 ALT = {
     "accuracy": "Test accuracy against the share of weights remaining, five seeds each. The winning ticket stays between 97.6% and 98.2% from 100% down to 2.9% of the weights. The same masks with new random weights fall to 95.2%, and random masks to 92.6%",
@@ -184,7 +159,6 @@ CAPTION = {
     "loop": "The procedure of Frankle and Carbin [\\[2, p. 2\\]](#ref-2), with the random-reinitialization control they use [\\[2, p. 4\\]](#ref-2).",
     "supermask": "Measured, 5 seeds. One-shot masks built from the weights before and after training one dense network, then applied to the untrained initial weights. Criteria from Zhou et al. [\\[7, p. 7\\]](#ref-7).",
 }
-COVER_KICKER = "7% of the weights,\nsame accuracy"
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
@@ -195,4 +169,3 @@ if __name__ == "__main__":
         accuracy_chart()
         early_stop_chart()
         supermask_chart()
-        cover()
