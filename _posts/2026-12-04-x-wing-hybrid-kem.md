@@ -2,7 +2,7 @@
 title: "X-Wing: X25519 and ML-KEM-768 in One KEM"
 date: 2026-12-04 08:00:00 +0200
 author: yoav
-description: "X-Wing hashes an X25519 secret and an ML-KEM-768 secret into one 32-byte key that holds if either scheme holds. The hash takes 134 bytes and skips the 1,088-byte ML-KEM ciphertext. A toy hybrid shows by hand why that is safe."
+description: "X-Wing hashes an X25519 secret and an ML-KEM-768 secret into one 32-byte key that holds if either scheme holds. The hash takes 134 bytes and skips the 1,088-byte ML-KEM ciphertext. A toy hybrid shows by hand why that's safe."
 lang: en
 categories: [cryptography, post-quantum]
 tags: [x-wing, ml-kem, x25519, hybrid-kem, post-quantum-cryptography, key-encapsulation, pykyber, python]
@@ -17,15 +17,15 @@ image:
 
 ## 01. The question
 
-ML-KEM is the post-quantum key-encapsulation mechanism NIST standardised in 2024 [\[1\]](#ref-1). It is young. Elliptic-curve Diffie-Hellman has had decades of analysis, and a large quantum computer would break it [\[2, sec. 7\]](#ref-2). The usual answer is to run both and derive one key from the two. If the new scheme turns out weak, the old one still protects the key. If a quantum computer arrives, the new one does [\[3, sec. 1\]](#ref-3).
+ML-KEM is the post-quantum key-encapsulation mechanism NIST standardised in 2024 [\[1\]](#ref-1). It's young. Elliptic-curve Diffie-Hellman has had decades of analysis, and a large quantum computer would break it [\[2, sec. 7\]](#ref-2). The usual answer is to run both and derive one key from the two. If the new scheme turns out weak, the old one still protects the key. If a quantum computer arrives, the new one does [\[3, sec. 1\]](#ref-3).
 
-X-Wing is one such hybrid. It combines X25519 with ML-KEM-768 and hashes the result with SHA3-256. It is specified in an Internet-Draft of the Crypto Forum Research Group, version 11, dated 23 September 2026. It is not an RFC yet [\[4\]](#ref-4). Its security proof is a 2024 paper by Barbosa, Connolly, Duarte, Kaiser, Schwabe, Varner and Westerbaan [\[3\]](#ref-3).
+X-Wing is one such hybrid. It combines X25519 with ML-KEM-768 and hashes the result with SHA3-256. It's specified in an Internet-Draft of the Crypto Forum Research Group, version 11, dated 23 September 2026. It isn't an RFC yet [\[4\]](#ref-4). Its security proof is a 2024 paper by Barbosa, Connolly, Duarte, Kaiser, Schwabe, Varner and Westerbaan [\[3\]](#ref-3).
 
-A hybrid can be broken by its hash even when both halves are sound. The hash has to cover enough of what crossed the wire. X-Wing hashes 134 bytes and leaves out the largest value of all, the 1,088-byte ML-KEM ciphertext. This post works out why that is enough. Section 06 does it by hand, on a hybrid small enough for a pencil.
+A hybrid can be broken by its hash even when both halves are sound. The hash has to cover enough of what crossed the wire. X-Wing hashes 134 bytes and leaves out the largest value of all, the 1,088-byte ML-KEM ciphertext. This post works out why that's enough. Section 06 does it by hand, on a hybrid small enough for a pencil.
 
 I added X-Wing to pykyber in version 3.0.0 [\[5\]](#ref-5). Section 10 checks it against the draft.
 
-> Toy numbers are made up and computed by a script. "Measured" means my own measurement with pykyber 3.0.0 and Python 3.14 on an Intel Core i7-7700. Sizes come from the draft, RFC 7748 and FIPS 203.
+> The toy numbers are made up. The timings are mine, with pykyber 3.0.0 on an Intel Core i7-7700.
 {: .prompt-info }
 
 ## 02. What are the two halves?
@@ -67,17 +67,17 @@ $$
 \mathit{ss} = H(k_1 \mathbin{\Vert} k_2)
 $$
 
-Giacon, Heuer and Poettering showed in 2018 that this is not secure for every pair of KEMs. The X-Wing paper retells the attack [\[3, sec. 3\]](#ref-3).
+Giacon, Heuer and Poettering showed in 2018 that this isn't secure for every pair of KEMs. The X-Wing paper retells the attack [\[3, sec. 3\]](#ref-3).
 
 The security goal for a KEM is called IND-CCA. The attacker holds a target ciphertext and wants its secret. She may ask for the decapsulation of any other ciphertext, and still must learn nothing about the target.
 
-Now take a hybrid where the first KEM has this flaw: from a ciphertext $$c_1$$ it is easy to make a different ciphertext $$c_1'$$ that decapsulates to the same $$k_1$$. The target is $$(c_1, c_2)$$. The attacker asks for the decapsulation of $$(c_1', c_2)$$. That is a different ciphertext, so the question is allowed. The answer is
+Now take a hybrid where the first KEM has this flaw: from a ciphertext $$c_1$$ it's easy to make a different ciphertext $$c_1'$$ that decapsulates to the same $$k_1$$. The target is $$(c_1, c_2)$$. The attacker asks for the decapsulation of $$(c_1', c_2)$$. That's a different ciphertext, so the question is allowed. The answer is
 
 $$
 H(k_1 \mathbin{\Vert} k_2)
 $$
 
-and that is the target's secret. The second KEM can be perfect and it does not help.
+and that's the target's secret. The second KEM can be perfect and it doesn't help.
 
 The fix from the 2018 paper is to hash the ciphertexts as well [\[3, sec. 1\]](#ref-3):
 
@@ -109,7 +109,7 @@ The input is 4 × 32 + 6 = 134 bytes. SHA3-256 takes its input in blocks of 136 
 
 The paper gives a reason for each X25519 field [\[3, sec. 2\]](#ref-3). $$\mathit{pk}_X$$ guards against attacks on many keys at once. $$\mathit{ct}_X$$ has to stay, because X25519 has the flaw of section 03: a second ciphertext with the same secret is easy to make.
 
-The ML-KEM ciphertext is missing. The paper proves that ML-KEM does not have the flaw, and calls the property ciphertext second preimage resistance, C2PRI. It holds even for an attacker who knows the ML-KEM secret key [\[3, sec. 1\]](#ref-3).
+The ML-KEM ciphertext is missing. The paper proves that ML-KEM doesn't have the flaw, and calls the property ciphertext second preimage resistance, C2PRI. It holds even for an attacker who knows the ML-KEM secret key [\[3, sec. 1\]](#ref-3).
 
 The property comes from how ML-KEM decapsulates. FIPS 203 describes it [\[1, pp. 33-34\]](#ref-1). Here $$\mathit{ek}$$ is the public key, $$\mathit{dk}$$ the secret key, and $$z$$ a random value stored in the secret key:
 
@@ -126,12 +126,12 @@ Alice decrypts, then encrypts the result again with randomness derived from the 
 
 So a changed $$\mathit{ct}_M$$ changes $$\mathit{ss}_M$$, and $$\mathit{ss}_M$$ is in the hash. The ciphertext is covered without being hashed.
 
-> The shortcut is only proved for ML-KEM. The draft says the combiner cannot be assumed secure with other KEMs [\[4, sec. 6\]](#ref-4).
+> The shortcut is only proved for ML-KEM. The draft says the combiner can't be assumed secure with other KEMs [\[4, sec. 6\]](#ref-4).
 {: .prompt-warning }
 
 ## 05. What is proved?
 
-The paper has two theorems, one for a classical attacker and one for a quantum attacker. They are proved for a general construction in section 6 and applied to X-Wing in section 7 [\[3, sec. 6, sec. 7\]](#ref-3).
+The paper has two theorems, one for a classical attacker and one for a quantum attacker. They're proved for a general construction in section 6 and applied to X-Wing in section 7 [\[3, sec. 6, sec. 7\]](#ref-3).
 
 Against a classical attacker, with SHA3-256 modelled as a random oracle:
 
@@ -139,7 +139,7 @@ $$
 \mathrm{Adv}^{\text{IND-CCA}}_{\text{X-Wing}}(\mathcal{A}) \le 2\Delta_N + \mathrm{Adv}^{\text{SDH}}_{N}(\mathcal{B}) + \mathrm{Adv}^{\text{C2PRI}}_{\text{ML-KEM}}(\mathcal{C})
 $$
 
-In words: an attacker on X-Wing gives an attacker $$\mathcal{B}$$ on the strong Diffie-Hellman problem in the X25519 group, or an attacker $$\mathcal{C}$$ who finds a second ML-KEM ciphertext. $$\Delta_N$$ is a statistical term of the group. ML-KEM appears only through C2PRI. Its secrecy is not assumed here.
+In words: an attacker on X-Wing gives an attacker $$\mathcal{B}$$ on the strong Diffie-Hellman problem in the X25519 group, or an attacker $$\mathcal{C}$$ who finds a second ML-KEM ciphertext. $$\Delta_N$$ is a statistical term of the group. ML-KEM appears only through C2PRI. Its secrecy isn't assumed here.
 
 Against a quantum attacker, with SHA3-256 assumed to be a pseudorandom function:
 
@@ -147,7 +147,7 @@ $$
 \mathrm{Adv}^{\text{IND-CCA}}_{\text{X-Wing}}(\mathcal{A}) \le \mathrm{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\mathcal{B}) + \mathrm{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\mathcal{C}) + \mathrm{Adv}^{\text{PRF}}_{H}(\mathcal{D}) + \mathrm{Adv}^{\text{PRF}}_{H}(\mathcal{E}) + 2\delta
 $$
 
-Here $$\delta$$ bounds the chance that ML-KEM decapsulation fails. X25519 does not appear at all.
+Here $$\delta$$ bounds the chance that ML-KEM decapsulation fails. X25519 doesn't appear at all.
 
 The draft puts both in one sentence: X-Wing is secure if SHA3 is secure, and either X25519 or ML-KEM-768 is secure [\[4, sec. 6\]](#ref-4).
 
@@ -163,9 +163,7 @@ The toy keeps every step of X-Wing and shrinks the parts.
 | Each field of the hash | 32 bytes | 1 byte |
 | Hash | SHA3-256 | SHA3-256 |
 
-_The toy's sizes are my choice. All of its numbers are made up or computed by `toy.py`._
-
-The hash is the one step a pencil cannot do. `hashlib` does it in one line, and section 11 has the line.
+The hash is the one step you can't do with a pencil. `hashlib` does it in one line.
 
 ### Alice's keys
 
@@ -193,7 +191,7 @@ $$
 \mathit{ct}_X = 2^{9} \bmod 23 = 512 \bmod 23 = 6, \qquad \mathit{ss}_X = 18^{9} \bmod 23 = 12
 $$
 
-The lattice half. Bob picks the bit $$m = 1$$. In the Kyber post Bob chose his small values freely. ML-KEM does not allow that. They are derived by hashing $$m$$ and the public key [\[1, p. 33\]](#ref-1). In the toy the hash input is four bytes: $$m$$, then 83, 64 and 7.
+The lattice half. Bob picks the bit $$m = 1$$. In the Kyber post Bob chose his small values freely. ML-KEM doesn't allow that. They're derived by hashing $$m$$ and the public key [\[1, p. 33\]](#ref-1). In the toy the hash input is four bytes: $$m$$, then 83, 64 and 7.
 
 $$
 \text{SHA3-256}(\texttt{01 53 40 07}) = \texttt{2a 1d cf 18 f0 67 ee 51}\ \ldots
@@ -223,7 +221,7 @@ $$
 \underbrace{\texttt{2a}}_{\mathit{ss}_M = 42}\ \underbrace{\texttt{0c}}_{\mathit{ss}_X = 12}\ \underbrace{\texttt{06}}_{\mathit{ct}_X = 6}\ \underbrace{\texttt{12}}_{\mathit{pk}_X = 18}\ \underbrace{\texttt{5c 2e 2f 2f 5e 5c}}_{\text{label}}
 $$
 
-SHA3-256 of these is `69e20367...`. That is the shared secret. Bob sends the ciphertext $$((7, 87, 89),\ 59,\ 6)$$.
+SHA3-256 of these is `69e20367...`. That's the shared secret. Bob sends the ciphertext $$((7, 87, 89),\ 59,\ 6)$$.
 
 ### Alice decapsulates
 
@@ -248,8 +246,6 @@ Her ten bytes are the same as Bob's, and so is the hash.
 | Diffie-Hellman half | 18 | 6 | 12 |
 | Lattice half | (83, 64, 7) | (7, 87, 89), 59 | 42 |
 | Together | (83, 64, 7), 18 | (7, 87, 89), 59, 6 | `69e20367...` |
-
-_Computed with `toy.py`._
 
 ### Attack the Diffie-Hellman half
 
@@ -278,7 +274,7 @@ $$
 
 51 still reads as the bit 1. The bare encryption of the Kyber post would hand Alice the same bit, and this would be a second ciphertext for the same secret.
 
-Decapsulation does not stop there. Alice encrypts the bit 1 again and gets $$v = 59$$. She was sent 60. The ciphertexts differ, so she rejects, and her key is the first byte of a hash of $$z$$ and the ciphertext:
+Decapsulation doesn't stop there. Alice encrypts the bit 1 again and gets $$v = 59$$. She was sent 60. The ciphertexts differ, so she rejects, and her key is the first byte of a hash of $$z$$ and the ciphertext:
 
 $$
 \text{SHA3-256}(\texttt{5a 07 57 59 3c}) = \texttt{28}\ \ldots
@@ -290,7 +286,7 @@ I ran every ciphertext that differs from the honest one in a single number. Ther
 
 ### Back to full size
 
-Every toy byte becomes 32 bytes, and the ten hashed bytes become 134. The two attacks are the two design decisions of X-Wing. The X25519 value is hashed because a second one is easy to make. The ML-KEM ciphertext is not hashed because re-encryption already ties it to $$\mathit{ss}_M$$.
+Every toy byte becomes 32 bytes, and the ten hashed bytes become 134. The two attacks are the two design decisions of X-Wing. The X25519 value is hashed because a second one is easy to make. The ML-KEM ciphertext isn't hashed because re-encryption already ties it to $$\mathit{ss}_M$$.
 
 ## 07. What is in the 32-byte secret key?
 
@@ -313,7 +309,7 @@ The saving has a cost. Decapsulation starts by running key generation again. The
 
 ## 08. What does leaving out the ciphertext save?
 
-With $$\mathit{ct}_M$$ the hash input would be 134 + 1,088 = 1,222 bytes. That is 9 blocks of 136 bytes where X-Wing uses 1.
+With $$\mathit{ct}_M$$ the hash input would be 134 + 1,088 = 1,222 bytes. That's 9 blocks of 136 bytes where X-Wing uses 1.
 
 The paper measured both variants in C with AVX2, on an Intel Core i7-11700K [\[3, sec. 8\]](#ref-3):
 
@@ -323,14 +319,14 @@ The paper measured both variants in C with AVX2, on an Intel Core i7-11700K [\[3
 | Encapsulation | 139,374 | 150,708 | 1.08 |
 | Decapsulation | 116,930 | 128,336 | 1.10 |
 
-_Cycle counts from the paper's figure 14 [\[3, sec. 8.2\]](#ref-3). The ratios are my division._
+_Cycle counts from the paper's figure 14 [\[3, sec. 8.2\]](#ref-3)._
 
 The steps are visible from Python too:
 
 ![Time of one SHA3-256 call against input length. The time is flat inside each 136-byte block and steps up at every multiple of 136. 134 bytes take 783 nanoseconds and 1,222 bytes take 3,341](sha3-steps.png){: w="1200" h="690" .shadow }
-_Measured with Python's hashlib on an Intel Core i7-7700, best of 7 rounds of 20,000 calls. The time at 0 bytes is the cost of the call itself._
+_Python's hashlib on my machine. The time at 0 bytes is the cost of the call itself._
 
-I measured 783 ns for 134 bytes and 3,341 ns for 1,222 bytes. The difference is 2.56 µs. One pykyber encapsulation takes 154 µs on the same machine, so hashing the ciphertext would add about 1.7% there. That is an estimate from two separate measurements. I did not build a variant of pykyber that hashes the ciphertext.
+I measured 783 ns for 134 bytes and 3,341 ns for 1,222 bytes. The difference is 2.56 µs. One pykyber encapsulation takes 154 µs on the same machine, so hashing the ciphertext would add about 1.7% there. That's a rough estimate. I didn't build a pykyber that hashes the ciphertext to check.
 
 ## 09. Is it the TLS hybrid?
 
@@ -356,7 +352,7 @@ pykyber is my Python package for ML-KEM, written in Rust. Version 3.0.0 adds the
 The draft has three test vectors [\[4, app. C\]](#ref-4). For each one I ran two checks:
 
 - pykyber, from the vector's seed, gives the vector's public key, and decapsulating the vector's ciphertext gives the vector's shared secret.
-- The same secret comes out of separate pieces: SHAKE256 from `hashlib`, pykyber's plain `ML_KEM_768` class, a short X25519 written from RFC 7748 in `toy.py`, and one SHA3-256 call.
+- The same secret comes out of separate pieces: SHAKE256 from `hashlib`, pykyber's plain `ML_KEM_768` class, a short X25519 I wrote from RFC 7748, and one SHA3-256 call.
 
 All three vectors pass both checks.
 
@@ -368,8 +364,6 @@ Then the two attacks of section 06, on the first vector:
 | last byte `15` to `95` | same | same | `7fa67766...` |
 | first byte `b8` to `b9` | `25cf7121...` | same | `0a403cbc...` |
 
-_Measured with pykyber 3.0.0. The script is `check_pykyber.py` in the site repository._
-
 The second row sets the top bit of the last byte. X25519 ignores that bit by specification [\[2, sec. 5\]](#ref-2), so both partial secrets are unchanged. The X-Wing secret changes only because $$\mathit{ct}_X$$ is hashed. The third row changes one bit of the ML-KEM part. ML-KEM rejects it and returns a different $$\mathit{ss}_M$$.
 
 Time per call:
@@ -379,7 +373,7 @@ Time per call:
 | `ML_KEM_768` | 56 µs | 59 µs | 73 µs |
 | `ML_KEM_768_X25519` | 101 µs | 154 µs | 217 µs |
 
-_Measured from Python, median of 7 rounds of 500 calls. One machine, one run._
+_Median time per call, from Python._
 
 The rows fit together. Key generation differs by 101 − 56 = 45 µs, which is one X25519 call and the SHAKE256. Encapsulation has two X25519 calls, so I expect 59 + 2 × 45 = 149 µs and saw 154. Decapsulation rebuilds the keys, then does both halves: 101 + 73 + 45 = 219 µs expected, 217 seen.
 
@@ -403,7 +397,7 @@ mlkem = pykyber.ML_KEM_768(seed=seed[:64])
 assert mlkem.public_key == alice.public_key[:1184]                  # the ML-KEM half, rebuilt from the seed
 
 flipped = bob.ciphertext[:-1] + bytes([bob.ciphertext[-1] ^ 0x80])  # a bit that X25519 ignores
-assert alice.decapsulate(flipped) != bob.shared_secret              # the hash does not ignore it
+assert alice.decapsulate(flipped) != bob.shared_secret              # the hash doesn't ignore it 
 
 print(sha3_256(bytes([42, 12, 6, 18]) + rb"\.//^" + b"\\").hexdigest()[:8])   # the toy of section 06
 ```
