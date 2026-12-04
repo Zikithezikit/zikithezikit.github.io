@@ -69,3 +69,63 @@ print(f"angle = {a:.1f} deg, cos = {k:.4f}")
 print(f"shift = {d:,.0f} Hz, reading = {speed(d, f0) / KMH:.1f} km/h")
 
 assert abs(speed(df, f0) / KMH - 100) < 1e-9
+
+print()
+print("## Counting wavelengths")
+lam = C / f0
+print(f"wavelength = {lam * 1000:.3f} mm, half = {lam / 2 * 1000:.3f} mm")
+print(f"beats per second = v / (lambda/2) = {v / (lam / 2):,.0f}")
+print(f"car travel per beat = {lam / 2 * 1000:.2f} mm; beats per metre = {2 / lam:.1f}")
+
+print()
+print("## The counter: cycles in a gate")
+per_kmh, per_mph = shift(KMH, f0), shift(MPH, f0)
+for gate in (0.05, 0.25):
+    n = df * gate
+    lo, hi = int(n), int(n) + 1
+    print(f"gate {gate * 1000:.0f} ms: {n:.2f} cycles -> counts {lo} or {hi} -> "
+          f"{lo / gate:,.0f} or {hi / gate:,.0f} Hz -> {speed(lo / gate, f0) / KMH:.2f} or {speed(hi / gate, f0) / KMH:.2f} km/h; "
+          f"one count = {1 / gate:.0f} Hz = {speed(1 / gate, f0) / KMH:.2f} km/h")
+print(f"gate for one count = 1 km/h: {1000 / per_kmh:.1f} ms; = 1 mph: {1000 / per_mph:.1f} ms")
+print(f"car travel in 50 ms at 100 km/h: {v * 0.05:.2f} m")
+print("| window | cycles at 100 km/h | one count (Hz) | one count (km/h) | car travel (m) |")
+print("|---:|---:|---:|---:|---:|")
+for ms in (10, 22.3, 50, 250):
+    g = ms / 1000
+    print(f"| {ms:g} ms | {df * g:,.1f} | {1 / g:,.1f} | {speed(1 / g, f0) / KMH:.2f} | {v * g:.2f} |")
+print(f"X band, one count = 1 km/h: {1000 / shift(KMH, 10.525e9):.1f} ms")
+print(f"sum frequency in the mixer: {2 * f0 + df:,.0f} Hz")
+
+print()
+print("## The tone the operator hears (K band)")
+for kmh in (50, 100, 150):
+    print(f"{kmh} km/h -> {shift(kmh * KMH, f0):,.0f} Hz")
+
+print()
+print("## Beam width = 2 d tan(angle / 2), feet")
+from math import tan
+for ang, plan in ((18, (80, 160, 320)), (11.5, (50, 100, 200))):
+    for d, p in zip((250, 500, 1000), plan):
+        w = 2 * d * tan(radians(ang / 2))
+        print(f"| {ang}° | {d:,} ft | {w:.0f} ft | {p} ft | {w * 0.3048:.0f} m |")
+print(f"18° at 250 ft: {2 * 250 * tan(radians(9)) * 0.3048:.1f} m wide, {2 * 250 * tan(radians(9)) * 0.3048 / 3.7:.1f} lanes of 3.7 m")
+
+print()
+print("## Moving radar: patrol 90 km/h, oncoming target 100 km/h (made up)")
+patrol, target = 90, 100
+high = shift((patrol + target) * KMH, f0)
+low = shift(patrol * KMH, f0)
+print(f"high Doppler = {high:,.0f} Hz, low Doppler = {low:,.0f} Hz, difference = {high - low:,.0f} Hz -> {speed(high - low, f0) / KMH:.1f} km/h")
+low_bad = shift(patrol * KMH * cos(radians(10)), f0)
+print(f"ground return 10° off axis: low = {low_bad:,.0f} Hz -> patrol {speed(low_bad, f0) / KMH:.1f} km/h, "
+      f"target {speed(high - low_bad, f0) / KMH:.1f} km/h")
+assert abs(speed(high - low, f0) / KMH - target) < 1e-9
+
+print()
+print("## Tuning forks (speeds made up)")
+for name, g in BANDS[:2]:
+    f = g * 1e9
+    print(f"{name} band: 35 mph fork = {shift(35 * MPH, f):,.0f} Hz, 65 mph fork = {shift(65 * MPH, f):,.0f} Hz")
+fx, fk = shift(35 * MPH, 10.525e9), shift(MPH, f0)
+print(f"X band 35 mph fork in front of a K band gun reads {fx / fk:.1f} mph")
+print("A 440 Hz fork reads", f"{440 / per_kmh:.1f} km/h on K band")

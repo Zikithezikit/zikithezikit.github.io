@@ -43,6 +43,49 @@ def angle_chart():
                 caption="The table as a curve. Formula values, not measurements of a real gun.")
 
 
+def mixer(gate=0.05, carrier=200_000, df=4_475, rate=2_000_000):
+    """Scale model of the gun's mixer: sent wave times echo, low-pass, count rising zero crossings.
+    The carrier is 200 kHz, not 24.150 GHz, so a laptop can sample it. The shift is the real 4,475 Hz."""
+    import numpy as np
+
+    t = np.arange(int(gate * rate)) / rate
+    sent = np.cos(2 * np.pi * carrier * t)
+    echo = 0.2 * np.cos(2 * np.pi * (carrier + df) * t)
+    mixed = sent * echo                                   # 4,475 Hz and 404,475 Hz together
+    beat = np.convolve(mixed, np.ones(10) / 10, "same")   # average over one carrier period: keeps the slow part
+    count = int(np.sum((beat[:-1] < 0) & (beat[1:] >= 0)))
+    return t, mixed, beat, count
+
+
+def beat_chart():
+    """Half a millisecond of the mixer output, and the beat that is left after the low-pass."""
+    import matplotlib.pyplot as plt
+
+    gate = 0.05
+    t, mixed, beat, count = mixer(gate)
+    hz = count / gate
+    kmh = hz * 299_792_458 / (2 * 24.150e9) * 3.6
+    print(f"mixer model: {count} cycles in {gate * 1000:.0f} ms = {hz:,.0f} Hz = {kmh:.2f} km/h")
+    assert count in (223, 224)
+
+    bs.apply()
+    fig, ax = plt.subplots(figsize=(8, 4.4))
+    n = 2000                                              # 1 ms
+    ax.plot(t[10:n] * 1000, mixed[10:n], color=C["line"], lw=1, label="sent wave × echo")
+    ax.plot(t[10:n] * 1000, beat[10:n], color=C["blue"], lw=2.4, label="after the low-pass: the beat")
+    ax.set_xlabel("time (ms)")
+    ax.set_ylabel("mixer output")
+    ax.set_xlim(0, 1)
+    ax.legend(loc="upper right", ncol=2)
+    ax.set_ylim(-0.24, 0.3)
+    bs.titles(fig, "The beat inside the mixer output",
+              "Scale model: 200 kHz carrier, echo 4,475 Hz higher. One millisecond holds about 4.5 beats.")
+    bs.save_png(fig, OUT / "beat.png",
+                alt="One millisecond of a simulated mixer output: a fast oscillation whose centre line rises and falls about 4.5 times, and that centre line drawn on top as a smooth wave, the beat",
+                caption="My simulation, a scale model with a 200 kHz carrier. Not a recording of a real gun.")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     angle_chart()
+    beat_chart()
