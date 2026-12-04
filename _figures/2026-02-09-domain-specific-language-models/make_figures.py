@@ -42,7 +42,7 @@ def tokens_chart():
     ax.set_xticks([0.01, 1, 100, 10000])
     ax.set_xticklabels(["10 million", "1 billion", "100 billion", "10 trillion"])
     ax.minorticks_off()
-    bs.titles(fig, "How much text each build used", "Tokens, from the cited papers. The last bar is the made-up team of section 08.")
+    bs.titles(fig, "How much text each build used", "Tokens, from the cited papers. The last bar is the made-up team of section 10.")
     bs.save_png(fig, OUT / "tokens.png",
                 alt="Bars of token counts on a log scale: Llama 2 pretraining 2 trillion, Code Llama 70B 1 trillion on top, BloombergGPT 709 billion available and 569 billion trained on, Code Llama 7B to 34B 500 billion on top, and the made-up 5,000 runbook pages 10 million",
                 caption="Token counts from the BloombergGPT and Code Llama papers. The runbook bar is made up.")
