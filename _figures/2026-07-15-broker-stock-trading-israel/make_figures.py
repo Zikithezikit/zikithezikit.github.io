@@ -71,6 +71,58 @@ def tables():
             print(f"| {name} | {n(month, 2)} ₪ | {n(12 * month + AVG * custody_us / 100)} ₪ |")
 
 
+def account(name):
+    return next(a for a in ACCOUNTS if a[0] == name)
+
+
+def order():
+    """One buy by hand: a made-up fund unit at 2,137 agorot, a budget of 2,000 shekels."""
+    price, budget = 21.37, BUY
+    units = int(budget // price)
+    cost = units * price
+    print(f"\nהוראה אחת: {units} יחידות x {price} = {n(cost, 2)} ₪, נשארים {n(budget - cost, 2)} ₪")
+    print("| חשבון | עמלת קנייה | חיוב כולל | מחיר ליחידה | עלייה שמחזירה את העמלות |\n|---|---|---|---|---|")
+    for name in ("פסגות טרייד", "מיטב טרייד", "בנק לאומי"):
+        _, pct, minimum, *_ = account(name)
+        f1 = fee(cost, pct, minimum)
+        assert f1 == minimum                       # the trade is below the size where the percent takes over
+        print(f"| {name} | {n(f1, 2)} ₪ | {n(cost + f1, 2)} ₪ | {n((cost + f1) / units, 2)} ₪ | {n(200 * f1 / cost, 2)}% |")
+
+
+def decade():
+    """Ten years of the same monthly buy, no return: trade fees plus custody on the average holding of each year."""
+    print("\n| שנה | שווי ממוצע של התיק | בנק לאומי | פסגות טרייד | מיטב טרייד |\n|---|---|---|---|---|")
+    total = {"leumi": 0.0, "psagot": 0.0, "meitav": 0.0}
+    for year in range(1, 11):
+        avg = 12 * BUY * (year - 1) + AVG
+        trades = 12 * fee(BUY, 0.40, 26.0)
+        keep = avg * 0.6 / 100
+        psagot = 12 * fee(BUY, 0.06, 2.0)
+        meitav = 12 * max(fee(BUY, 0.08, 4.65), 0 if year <= 3 else 15)   # the monthly fee is waived for 3 years
+        total["leumi"] += trades + keep
+        total["psagot"] += psagot
+        total["meitav"] += meitav
+        if year in (1, 2, 3, 5, 10):
+            print(f"| {year} | {n(avg)} ₪ | {n(trades + keep)} ₪ | {n(psagot)} ₪ | {n(meitav)} ₪ |")   # {n(trades)} + {n(keep)}
+    put = 120 * BUY
+    assert round(total["leumi"]) == 10380
+    print(f"| סך הכול | | {n(total['leumi'])} ₪ | {n(total['psagot'])} ₪ | {n(total['meitav'])} ₪ |")
+    print(f"הופקד {n(put)} ₪; לאומי {total['leumi'] / put:.2%}, פסגות {total['psagot'] / put:.2%}, מיטב {total['meitav'] / put:.2%}")
+    print(f"דמי משמרת של 0.6% בשנה, 20 שנה: {1 - 0.994 ** 20:.1%} מהתיק")
+
+
+def taxes():
+    cost, sale, cpi = 24000, 30000, 0.07
+    indexed = cost * (1 + cpi)
+    real = sale - indexed
+    print(f"\nמכירה: עלות מתואמת {n(indexed)} ₪, רווח ריאלי {n(real)} ₪, מס {n(real * 0.25)} ₪, רווח נומינלי {n(sale - cost)} ₪ (25%: {n((sale - cost) * 0.25)} ₪)")
+    loss = 1500
+    print(f"קיזוז הפסד של {n(loss)} ₪: חייב {n(real - loss)} ₪, מס {n((real - loss) * 0.25)} ₪, חיסכון {n(loss * 0.25)} ₪")
+    holding, dividend_yield = 10000, 0.013
+    d = holding * dividend_yield
+    print(f"דיבידנד: ${n(d)} בשנה; 30%: ${n(d * 0.30, 2)}; 25%: ${n(d * 0.25, 2)}; הפרש ${n(d * 0.05, 2)} = {n(d * 0.05 * USD, 2)} ₪")
+
+
 def chart():
     import matplotlib.pyplot as plt
     import numpy as np
@@ -99,4 +151,7 @@ def chart():
 
 if __name__ == "__main__":
     tables()
+    order()
+    decade()
+    taxes()
     chart()
