@@ -18,6 +18,9 @@ GRANT = {"לוחם": 687.61, "תומך לחימה": 572.60, "אחר": 457.58}   
 DEPOSIT = {"לוחם": 994.41, "תומך לחימה": 828.67, "אחר": 662.94}
 POINT = 242                                                          # one credit point, per month, 2026
 BRACKETS = [(7010, 0.10), (10060, 0.14), (19000, 0.20), (25100, 0.31), (46690, 0.35)]
+WORK_GRANT = 11461                                                   # full "required work" grant, from 1.1.2026
+REDUCED_UP_TO, REDUCED, FULL = 7703, 0.0427, 0.1217                  # national + health insurance, employee, 2026
+PENSION, PENSION_CREDIT, PENSION_CAP = 0.06, 0.35, 679               # employee share; credit on deposits up to 679 a month
 
 
 def n(x, d=0):
@@ -33,7 +36,35 @@ def tax(gross, points):
     return max(total - points * POINT, 0)
 
 
+def gross_tax(gross):
+    return tax(gross, 0)
+
+
+def insurance(gross):
+    """Employee's national insurance and health insurance. shortcut: no ceiling (51,910), fine for these salaries."""
+    return min(gross, REDUCED_UP_TO) * REDUCED + max(gross - REDUCED_UP_TO, 0) * FULL
+
+
+def payslip(gross, points, pension=PENSION):
+    """Net pay and its lines. Income tax credits: the points, and 35% of the employee's pension deposit."""
+    deposit = gross * pension
+    credit = points * POINT + PENSION_CREDIT * min(deposit, PENSION_CAP)
+    income_tax = max(gross_tax(gross) - credit, 0)
+    ins = insurance(gross)
+    return {"tax": income_tax, "insurance": ins, "pension": deposit, "net": gross - income_tax - ins - deposit}
+
+
+def full_benefit_from(resident, pension):
+    """Lowest salary (whole shekels) at which the 2 extra points save the full 484."""
+    return next(g for g in range(5000, 20000)
+                if payslip(g, resident, pension)["tax"] - payslip(g, resident + 2, pension)["tax"] >= 2 * POINT - 0.005)
+
+
 def release():
+    g = [(m, GRANT[k], m * GRANT[k]) for k, m in (("תומך לחימה", 4), ("לוחם", 28))]
+    d = [(m, DEPOSIT[k], m * DEPOSIT[k]) for k, m in (("תומך לחימה", 4), ("לוחם", 28))]
+    for name, rows in (("מענק", g), ("פיקדון", d)):
+        print(name, " + ".join(f"{m} x {n(a, 2)} = {n(v, 2)}" for m, a, v in rows), "=", n(sum(r[2] for r in rows), 2))
     print("| מי | מענק שחרור | פיקדון אישי | ביחד |\n|---|---|---|---|")
     rows = [("לוחם, 32 חודשים (4 מהם הכשרה)", [("תומך לחימה", 4), ("לוחם", 28)]),
             ("תומך לחימה, 32 חודשים (2 מהם הכשרה)", [("אחר", 2), ("תומך לחימה", 30)]),
@@ -64,6 +95,48 @@ def points():
     print(f"מקסימום ל-36 חודשים: {n(36 * 2 * POINT)} ₪")
 
 
+def work_grant():
+    print(f"\nמענק עבודה נדרשת: {n(WORK_GRANT)} / 6 = {n(WORK_GRANT / 6)} לחודש, / 150 = {n(WORK_GRANT / 150, 1)} ליום עבודה")
+    salary = 7500 * 12
+    for income in (salary, salary + WORK_GRANT):
+        before = 12 * gross_tax(income / 12)
+        print(f"הכנסה שנתית {n(income)}: מס לפני זיכויים {n(before, 2)}, "
+              f"עם 2.25 נקודות {n(max(before - 2.25 * POINT * 12, 0), 2)}, עם 4.25 נקודות {n(max(before - 4.25 * POINT * 12, 0), 2)}")
+    print(f"14% מהמענק: {n(0.14 * WORK_GRANT, 2)}; זיכוי שנתי 4.25 נקודות: {n(4.25 * POINT * 12)}")
+
+
+def payslips():
+    g = 9000
+    with_, without = payslip(g, 4.25), payslip(g, 2.25)
+    print(f"\nתלוש של {n(g)}: מס לפני זיכויים {n(gross_tax(g), 2)} = {n(7010 * 0.10, 2)} + {n((g - 7010) * 0.14, 2)}")
+    print(f"זיכויים: תושב {n(2.25 * POINT, 2)}, פנסיה {n(PENSION_CREDIT * g * PENSION, 2)}, חייל {n(2 * POINT)}")
+    print(f"ביטוח לאומי ובריאות: {n(REDUCED_UP_TO * REDUCED, 2)} + {n((g - REDUCED_UP_TO) * FULL, 2)} = {n(insurance(g), 2)}")
+    print(f"פנסיה: {n(with_['pension'], 2)}; נטו עם הנקודות {n(with_['net'], 2)}, בלי {n(without['net'], 2)}, הפרש {n(with_['net'] - without['net'], 2)}")
+    print("\n| ברוטו | מס בלי הנקודות | מס עם הנקודות | ביטוח לאומי | נטו | ההטבה |\n|---|---|---|---|---|---|")
+    for g in (7000, 9000, 10685, 12000, 15000):
+        a, b = payslip(g, 2.25), payslip(g, 4.25)
+        print(f"| {n(g)} ₪ | {n(a['tax'])} ₪ | {n(b['tax'])} ₪ | {n(b['insurance'])} ₪ | {n(b['net'])} ₪ | {n(a['tax'] - b['tax'])} ₪ |")
+    for who, resident in (("גבר", 2.25), ("אישה", 2.75)):
+        print(f"{who}: ההטבה המלאה משכר של {n(full_benefit_from(resident, 0))} בלי פנסיה, {n(full_benefit_from(resident, PENSION))} עם פנסיה")
+    assert full_benefit_from(2.25, 0) == 9350 and full_benefit_from(2.75, 0) == 10168   # the Tax Authority's two figures
+
+
+def fund_vs_salary():
+    g, boss = 12000, 900
+    extra_tax = gross_tax(g + boss) - gross_tax(g)
+    extra_ins = insurance(g + boss) - insurance(g)
+    print(f"\n900 ₪ כשכר במקום הפקדה: מס {n(extra_tax, 2)}, ביטוח לאומי ובריאות {n(extra_ins, 2)}, נשאר {n(boss - extra_tax - extra_ins, 2)}")
+
+
+def withdraw():
+    start, years, ret, cpi = 50000, 6, 0.04, 0.025
+    value, indexed = start * (1 + ret) ** years, start * (1 + cpi) ** years
+    real = value - indexed
+    print(f"\nמשיכה: {n(start)} אחרי {years} שנים ב-{ret:.0%}: {n(value, 2)}; סכום מתואם למדד: {n(indexed, 2)}; "
+          f"רווח ריאלי {n(real, 2)}; מס 25% {n(real * 0.25, 2)}; נשאר {n(value - real * 0.25, 2)}; "
+          f"25% מהרווח הנומינלי: {n((value - start) * 0.25, 2)}")
+
+
 def fund():
     print("\n| שכר ברוטו | אתם, 2.5% | המעסיק, 7.5% | ביחד בחודש | הפקדות ב-6 שנים |\n|---|---|---|---|---|")
     for gross in (9000, 12000, 15712):
@@ -91,6 +164,16 @@ def growth():
         assert cells[0] == n(put)
         print(f"| {years} | {n(put)} ₪ | {cells[0]} ₪ | {cells[1]} ₪ | {cells[2]} ₪ |")
     print(f"20,000 ₪ בלי הפקדות, 9 שנים ב-4%: {n(grow(20000, 0, 9, 0.04))} ₪")
+    r = 1.04 ** (1 / 12) - 1
+    print(f"ריבית חודשית ב-4% בשנה: {r:.4%}")
+    balance = 20000
+    print("| חודש | יתרה בתחילת החודש | תשואה | הפקדה | יתרה בסוף החודש |\n|---|---|---|---|---|")
+    for m in (1, 2, 3):
+        gain = balance * r
+        print(f"| {m} | {n(balance, 2)} ₪ | {n(gain, 2)} ₪ | 2,200 ₪ | {n(balance + gain + 2200, 2)} ₪ |")
+        balance += gain + 2200
+    full, net = grow(20000, 2200, 9, 0.04, extra=31158), grow(20000, 2200, 9, 0.033, extra=31158)
+    print(f"9 שנים: 4% {n(full)}, אחרי דמי ניהול של 0.7% (3.3%) {n(net)}, הפרש {n(full - net)}")
 
 
 def chart():
@@ -100,13 +183,12 @@ def chart():
     bs.apply()
     fig, ax = plt.subplots(figsize=(8, 4.6))
     x = np.arange(4000, 16001, 50)
-    y = [tax(g, 2.25) - tax(g, 4.25) for g in x]
-    ax.plot(x, y, color=bs.COLORS["blue"], lw=2.4)
+    for pension, color, label in ((0, "blue", "בלי הפקדה לפנסיה: 484 ₪ משכר של 9,350 ₪"),
+                                  (PENSION, "gold", "עם הפקדה של 6% לפנסיה: 484 ₪ משכר של 10,685 ₪")):
+        y = [payslip(g, 2.25, pension)["tax"] - payslip(g, 4.25, pension)["tax"] for g in x]
+        ax.plot(x, y, color=bs.COLORS[color], lw=2.4, label=bs.rtl(label))
     ax.axhline(484, color=bs.COLORS["faint"], lw=1, ls="--")
-    ax.annotate(bs.rtl("מ-9,350 ₪: 484 ₪ בחודש"), (9350, 484), (10200, 400), color=bs.COLORS["ink"],
-                arrowprops={"arrowstyle": "-", "color": bs.COLORS["faint"]})
-    ax.annotate(bs.rtl("עד 5,445 ₪ אין מס, ואין הטבה"), (5445, 0), (6900, 40), color=bs.COLORS["ink"],
-                arrowprops={"arrowstyle": "-", "color": bs.COLORS["faint"]})
+    ax.legend(loc="lower right")
     ax.set_xticks(range(4000, 16001, 2000), [n(v) for v in range(4000, 16001, 2000)])
     ax.set_yticks([0, 100, 200, 300, 400, 484])
     ax.set_ylim(-15, 540)
@@ -115,14 +197,18 @@ def chart():
     fig.suptitle(bs.rtl("כמה שוות 2 נקודות הזיכוי, לפי השכר"), x=0.98, ha="right", fontsize=15, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     bs.save_png(fig, OUT / "credit-points.png",
-                alt="קו של המס שנחסך בחודש לפי השכר: אפס עד 5,445 ₪, עולה עד 484 ₪ בשכר של 9,350 ₪, ומשם נשאר קבוע",
+                alt="שני קווים של המס שנחסך בחודש לפי השכר. בלי פנסיה הקו מגיע ל-484 ₪ בשכר של 9,350 ₪. עם הפקדה של 6% לפנסיה הוא מגיע לשם רק בשכר של 10,685 ₪",
                 caption="חישוב שלי לגבר, לפי מדרגות המס ושווי נקודת הזיכוי של 2026.")
 
 
 if __name__ == "__main__":
     release()
+    work_grant()
     child_savings()
     points()
+    payslips()
     fund()
+    fund_vs_salary()
+    withdraw()
     growth()
     chart()
