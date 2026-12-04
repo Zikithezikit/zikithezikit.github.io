@@ -116,7 +116,7 @@ def sha3_chart():
               "hashlib on one core. The vertical lines are multiples of 136, the block size.")
     bs.save_png(fig, OUT / "sha3-steps.png",
                 alt=f"Time of one SHA3-256 call against input length. The time is flat inside each 136-byte block and steps up at every multiple of 136. 134 bytes take {t[134]:,.0f} nanoseconds and 1,222 bytes take {t[1222]:,.0f}",
-                caption="Measured with Python's hashlib on an Intel Core i7-7700, best of 7 rounds of 20,000 calls. The time at 0 bytes is the cost of the call itself.")
+                caption="Python's hashlib on my machine. The time at 0 bytes is the cost of the call itself.")
 
 
 if __name__ == "__main__":
