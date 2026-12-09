@@ -21,9 +21,9 @@ On 30 November 2026 Anthropic published a 283-page paper with a quantum algorith
 
 The paper's only byline is the company. The repository that comes with it says an internal Claude model found the results and AI models wrote the machine-checked proofs [\[5\]](#ref-5).
 
-The attacks used to set ML-KEM's parameters take time exponential in the size of the problem, with or without a quantum computer [\[6, p. 26\]](#ref-6). The new algorithm's time is quasi-polynomial in one of the problem's two size parameters. Section 04 explains that growth rate. It's far below an exponential one.
+The attacks used to set ML-KEM's parameters take time exponential in the size of the problem, with or without a quantum computer [\[6, p. 26\]](#ref-6). The new algorithm's time is quasi-polynomial in one of the problem's two size parameters. That growth rate is far below an exponential one, as section 04 shows.
 
-The paper calls its own algorithms galactic: the growth rate is good and the cost at any real size is out of reach. It says they aren't practical for ML-KEM's parameter sets [\[1, pp. 1, 13\]](#ref-1). The Cryptography Incident Review Group is 21 researchers. Anthropic showed its results to several of them on 16 November, two weeks before the release. The group puts the cost for ML-KEM-512, the smallest of ML-KEM's three sizes, far above $$2^{1000}$$ quantum operations [\[7\]](#ref-7). In the conservative count used to set ML-KEM's parameters, the best known attack costs about $$2^{118}$$ operations on an ordinary computer and $$2^{107}$$ on a quantum one [\[6, p. 21\]](#ref-6).
+The paper calls its own algorithms galactic: the growth rate is good and the cost at any real size is out of reach. It says they aren't practical for ML-KEM's parameter sets [\[1, pp. 1, 13\]](#ref-1). The Cryptography Incident Review Group has 21 members. Anthropic showed its results to several of them on 16 November, two weeks before the release. The group puts the cost for ML-KEM-512, the smallest of ML-KEM's three sizes, far above $$2^{1000}$$ quantum operations [\[7\]](#ref-7). In the conservative count used to set ML-KEM's parameters, the best known attack costs about $$2^{118}$$ operations on an ordinary computer and $$2^{107}$$ on a quantum one [\[6, p. 21\]](#ref-6).
 
 Section 07 solves a two-coefficient instance by hand with the paper's method. Sections 09 to 11 put ML-KEM's real sizes into the paper's own formulas.
 
@@ -67,13 +67,13 @@ _Sizes in bytes, from FIPS 203, tables 2 and 3 [\[3, p. 39\]](#ref-3). The coeff
 
 The problem has two size knobs, the degree $$n$$ and the rank $$k$$. ML-KEM keeps $$n = 256$$ in every parameter set and raises $$k$$ for more security. In the Kyber specification, moving between security levels is mostly a matter of changing $$k$$ [\[6, p. 11\]](#ref-6).
 
-The polynomials are there for size. FrodoKEM-640 is built on plain LWE, with numbers for entries, and aims at the same security level as ML-KEM-512. Its public key is 9,616 bytes against 800 [\[8, pp. 24, 25\]](#ref-8). The polynomials also give the problem extra structure for an attacker to use.
+The polynomials keep the keys small. FrodoKEM-640 is built on plain LWE, with numbers for entries, and aims at the same security level as ML-KEM-512. Its public key is 9,616 bytes against 800 [\[8, pp. 24, 25\]](#ref-8). The polynomials also give the problem extra structure for an attacker to use.
 
 ## 03. How hard was it thought to be?
 
 A lattice is a regular grid of points: all whole-number combinations of a few fixed vectors, called a basis. The pairs $$(y, y')$$ with $$y' \equiv Ay \pmod q$$ form one. The secret puts the public pair $$(0, b)$$ unusually close to one of its points, $$(s, As)$$. Solving LWE means finding a close or short vector in a lattice of about a thousand dimensions for ML-KEM-512 [\[6, p. 21\]](#ref-6).
 
-The best known method is lattice reduction. It turns a basis of long, skewed vectors into one of shorter ones. Its inner step finds a shortest vector exactly, $$\beta$$ dimensions at a time, and that step dominates the cost. Bigger blocks give shorter vectors and cost more. The Kyber specification counts the cost of one call on an ordinary computer, called classical, and on a quantum one [\[6, pp. 25, 26\]](#ref-6):
+The best known method is lattice reduction. It turns a basis of long, skewed vectors into one of shorter ones. Its inner step finds a shortest vector exactly in blocks of $$\beta$$ dimensions, and that step dominates the cost. Bigger blocks give shorter vectors and cost more. The Kyber specification counts the cost of one call on an ordinary computer, called classical, and on a quantum one [\[6, pp. 25, 26\]](#ref-6):
 
 $$
 \begin{aligned}
@@ -147,12 +147,12 @@ Hold $$K$$ fixed and let $$n$$ grow. The first term wins, and $$2^{C K^4 (\log_2
 
 The theorem is narrower than a break of ML-KEM in four ways:
 
-- It needs a quantum computer. Anthropic says it found no better classical attack on any mainstream lattice scheme, and the review group passes that on [\[7\]](#ref-7).
+- It needs a quantum computer. The review group passes on Anthropic's report that its work turned up no faster attack for ordinary computers on any widely used lattice scheme [\[7\]](#ref-7).
 - It needs the polynomial structure. For plain LWE the paper's bounds are above the exponential ones already known, and it claims no speed-up there [\[1, p. 49\]](#ref-1).
 - It has conditions on $$q$$, $$n$$ and the size of the secrets. Section 10 checks them against ML-KEM.
 - Its bound is asymptotic. It says how the running time grows with $$n$$, up to a constant the paper leaves open.
 
-The theorem sets aside a group of instances and bounds the chance of landing in it. On every other instance each run returns the secret or reports failure, and it reports failure at most half the time [\[1, p. 42\]](#ref-1). The bound on that chance is small only when $$n$$ is large, which section 10 comes back to.
+The theorem sets aside a group of instances and bounds the chance of landing in it. On every other instance each run returns the secret or reports failure, and it reports failure at most half the time [\[1, p. 42\]](#ref-1). The bound on the set-aside group is small only when $$n$$ is large, as section 10 shows.
 
 The same paper has algorithms for short vectors in module lattices, for Module-SIS and for part of the NTRU problem [\[1, p. 3\]](#ref-1).
 
@@ -227,13 +227,13 @@ As coefficients that's $$(-1, -1, 0, -1)$$, of length $$\sqrt{3} \approx 1.73$$.
 
 ### One more polynomial
 
-The paper turns a close point into a dense piece by adding one polynomial $$z$$ that counts how many times $$b$$ is used. The new lattice is all triples
+The paper turns a close point into a dense piece by adding one polynomial $$z$$ that counts how many times $$b$$ is used. The new lattice is all triples $$(y, y', z)$$ with
 
 $$
-(y,\ y',\ z) \quad\text{with}\quad y' \equiv a \cdot y + z \cdot b
+y' \equiv a \cdot y + z \cdot b \pmod{13}
 $$
 
-modulo 13. The paper calls it the embedding lattice. The coefficients of $$z$$ are weighted by $$\sqrt{13}/2 \approx 1.80$$, half the typical spacing above [\[1, p. 10\]](#ref-1). Lengths in the embedding lattice are
+The paper calls it the embedding lattice. The coefficients of $$z$$ are weighted by $$\sqrt{13}/2 \approx 1.80$$, half the typical spacing above [\[1, p. 10\]](#ref-1). Lengths in the embedding lattice are
 
 $$
 \lVert (y, y', z) \rVert^2 = \lvert y \rvert^2 + \lvert y' \rvert^2 + \tfrac{13}{4}\,\lvert z \rvert^2
@@ -313,9 +313,9 @@ The algorithm keeps improving its certificate, which means lowering $$M$$. When 
 
 ### Bigger lattices built from the small one
 
-One form on the lattice itself isn't enough, because a dense piece of rank $$g$$ isn't a single vector. In a larger lattice it is. For two vectors $$(u_1, u_2)$$ and $$(w_1, w_2)$$ in the plane, the wedge product is the single number $$u_1 w_2 - u_2 w_1$$, the area of the parallelogram they span. In general the wedge product of $$g$$ vectors is one vector, in a larger space, whose length is the cell volume of the piece they span. The paper puts its integral forms on lattices of this kind, built from tensor products of the embedding lattice and called Weyl modules [\[1, p. 9\]](#ref-1).
+One form on the lattice itself isn't enough, because a dense piece of rank $$g$$ isn't a single vector. In a larger lattice it is. For two vectors $$(u_1, u_2)$$ and $$(w_1, w_2)$$ in the plane, the wedge product is the single number $$u_1 w_2 - u_2 w_1$$. Up to its sign, it's the area of the parallelogram they span. In general the wedge product of $$g$$ vectors is one vector, in a larger space, whose length is the cell volume of the piece they span. The paper puts its integral forms on lattices of this kind, built from tensor products of the embedding lattice and called Weyl modules [\[1, p. 9\]](#ref-1).
 
-Tensor products multiply ranks: two copies of a rank-5 lattice give rank 25. The paper uses many factors. Each factor adds the same amount to the estimate of how dense a piece is, while the error in that estimate grows only like the logarithm of the number of factors [\[1, pp. 92, 102\]](#ref-1). With enough factors the error is small next to the estimate. A Weyl module is only a part of the full product, and its rank grows like a fixed power of the number of factors. When a vector of the embedding lattice has $$2k + 1$$ polynomials, every run that finishes calls the sampler of the last subsection on lattices of rank above $$n^{52(2k+1)^2}$$ [\[1, p. 154\]](#ref-1).
+Tensor products multiply ranks: two copies of a rank-5 lattice give rank 25. The paper uses many factors. Each factor adds the same amount to the estimate of how dense a piece is, while the error in that estimate grows only like the logarithm of the number of factors [\[1, pp. 92, 102\]](#ref-1). With enough factors the error is small next to the estimate. A Weyl module is only a part of the full product, and its rank grows like a fixed power of the number of factors. When a vector of the embedding lattice has $$2k + 1$$ polynomials, every run that finishes calls the quantum sampler, which this section's final subsection covers, on lattices of rank above $$n^{52(2k+1)^2}$$ [\[1, p. 154\]](#ref-1).
 
 ### Down a tower of rings
 
@@ -325,7 +325,7 @@ The algorithm also works over a smaller ring inside $$\Z[x]/(x^n + 1)$$, of half
 
 The integral forms are computed from random lattice points with a bell-shaped distribution, called discrete Gaussian samples [\[1, p. 9\]](#ref-1). Drawing them is the job of the quantum computer. The rest of the algorithm is classical.
 
-The sampler works on integral lattices, and at its core is a search for vectors of length exactly 1 [\[1, p. 8\]](#ref-1). A small case shows what that means. Take the basis vectors $$(2, 1)$$ and $$(1, 1)$$. The squared length of $$i\,(2, 1) + j\,(1, 1)$$ is
+The sampler works on integral lattices, and at its core is a search for vectors of length exactly 1 [\[1, p. 8\]](#ref-1). Take the basis vectors $$(2, 1)$$ and $$(1, 1)$$. The squared length of $$i\,(2, 1) + j\,(1, 1)$$ is
 
 $$
 5i^2 + 6ij + 2j^2
@@ -341,7 +341,7 @@ $$
 
 The map sends lattice points to lattice points, because the inner product $$\langle p, u \rangle$$ is a whole number. The mirrors belong to a group of symmetries that the lattice hides, and finding unit vectors becomes what's called a hidden subgroup problem. Shor's algorithm solves a problem of that kind in polynomial time [\[9\]](#ref-9). For the groups that come up here, the paper's method needs a quasi-polynomial number of copies of a quantum state [\[1, p. 8\]](#ref-1).
 
-A quantum computer can hold many values at once, each with a weight, until it's measured. That's a superposition. The paper's main quantum object is one over all the bases of the lattice, which it calls a class state. It prepares many copies and combines them, much as Kuperberg's sieve does for a related problem [\[1, p. 8\]](#ref-1). For a lattice of rank $$D$$ the number of copies is, to leading order [\[1, p. 39\]](#ref-1),
+A quantum computer can hold many values at once, each with a weight, until it's measured. That's a superposition. The paper's main quantum object is one over all the bases of the lattice, which it calls a class state. The algorithm prepares many copies and combines them, much as Kuperberg's sieve does for a related problem [\[1, p. 8\]](#ref-1). For a lattice of rank $$D$$ the number of copies is, to leading order [\[1, p. 39\]](#ref-1),
 
 $$
 (D^2)^{2\log_2 D} = D^{4\log_2 D} = 2^{4(\log_2 D)^2}
@@ -357,7 +357,7 @@ times a polynomial in the length of the input [\[1, p. 4\]](#ref-1). That's quas
 
 ## 09. What does it cost at ML-KEM's size?
 
-The paper does this count itself for ML-KEM-512 [\[1, p. 49\]](#ref-1). With $$k = 2$$, the secret and the error have four polynomials between them, and the extra one of section 07 makes five. Some of the lattices the sampler runs on then have rank above
+The paper itself gives the sampler's rank for ML-KEM-512 [\[1, p. 49\]](#ref-1). With $$k = 2$$, the secret and the error have four polynomials between them, and the extra one of section 07 makes five. Some of the lattices the sampler runs on then have rank above
 
 $$
 n^{52 \cdot 5^2} = 256^{1{,}300} = 2^{8 \times 1{,}300} = 2^{10{,}400}
@@ -384,7 +384,7 @@ The review group made its own estimate, with AI models helping to tune the attac
 
 The quantum sampler is far from practical on small lattices too. For rank $$D = 1{,}024$$ the paper counts about $$2^{840}$$ copies of the class state in one run of its main quantum circuit. For the task of section 08, finding the hidden grid, the exponential methods cost about $$2^{150}$$ and $$2^{126}$$ at that rank. The copy count drops below them only above a rank of about 8,800 and 10,900 [\[1, p. 40\]](#ref-1).
 
-Ralf Riedinger, a physicist at the University of Hamburg, turned copy counts like these into energy and time in a preprint the next day [\[12\]](#ref-12). Preparing one class state takes a minimum amount of energy multiplied by time. He works with the leaner construction from the later part of the paper, which breaks even with the exponential methods near ranks 6,000 and 7,300. His estimate is that from a rank of roughly 250 up, the states can't all be prepared with the matter inside the cosmic horizon in the time left before the last stars form. So the sampler only pulls ahead at ranks where it couldn't finish in that time. He limits the claim to the algorithm exactly as published, and adds that it says nothing about how secure ML-KEM is. The preprint hasn't been peer reviewed.
+Ralf Riedinger, a physicist at the University of Hamburg, turned copy counts like these into energy and time in a preprint the next day [\[12\]](#ref-12). Preparing one class state needs a minimum product of energy and time. He works with the leaner construction from the later part of the paper, which breaks even with the exponential methods near ranks 6,000 and 7,300. His estimate is that from a rank of roughly 250 up, the states can't all be prepared with the matter inside the cosmic horizon in the time left before the last stars form. So the sampler only pulls ahead at ranks where it couldn't finish in that time. He limits the claim to the algorithm exactly as published, and adds that it says nothing about how secure ML-KEM is. The preprint hasn't been peer reviewed.
 
 ![Six exponents of 2 on a logarithmic axis. The best known quantum attack on ML-KEM-512 is 2 to the 107. Every operation the universe has had time to perform is 2 to the 399. The reviewers' floor for the new attack is above 2 to the 1,000. One lattice the new attack samples from has rank above 2 to the 10,400, its table of numbers has more than 2 to the 20,800 entries, and the paper's bound for one sample at that rank is about 2 to the 433,000,000](cost-ladder.png){: w="1200" h="780" .shadow }
 _The exponents of this section on one logarithmic axis._
@@ -416,7 +416,7 @@ ML-KEM misses every entry: 3329 is below both thresholds for $$q$$, and 256 is b
 
 What the paper does claim is about families. Keep a parameter set's $$k$$ and error sizes, let $$n$$ grow, and take a prime $$q \ge 13n$$. ML-KEM's own modulus sits on that line, since $$3329 = 13 \times 256 + 1$$. Theorem C, the list version from section 07, covers these families once $$n$$ is large enough [\[1, p. 50\]](#ref-1). The paper doesn't say how large.
 
-The Lean proof that comes with the paper, the subject of section 12, names a threshold that's enough. Its statement for ML-KEM-like families covers
+The Lean proof that comes with the paper, the subject of section 12, names a threshold that's enough. Its statement for ML-KEM-like families gives key recovery with
 
 $$
 \begin{aligned}
@@ -426,7 +426,7 @@ n &\ge 2^{29} \\
 \end{aligned}
 $$
 
-for key recovery. Here $$n$$ is a power of two, $$q$$ is a prime, $$c$$ is a constant it doesn't give, and a fraction $$2^{-n/2^{17}}$$ of keys is left out [\[5\]](#ref-5). The degree $$2^{29}$$ is 536,870,912, about 2.1 million times ML-KEM's. A modulus of $$13n$$ needs 33 bits there. A public vector shaped like ML-KEM-512's, two polynomials, would take $$2 \times 536{,}870{,}912 \times 33$$ bits, which is 4.43 GB. ML-KEM-512's takes 768 bytes.
+Here $$n$$ is a power of two, $$q$$ is a prime, $$c$$ is a constant it doesn't give, and a fraction $$2^{-n/2^{17}}$$ of keys is left out [\[5\]](#ref-5). The degree $$2^{29}$$ is 536,870,912, about 2.1 million times ML-KEM's. A modulus of $$13n$$ needs 33 bits there. A public vector shaped like ML-KEM-512's, two polynomials, would take $$2 \times 536{,}870{,}912 \times 33$$ bits, which is 4.43 GB. ML-KEM-512's takes 768 bytes.
 
 ## 11. Where would the new algorithm win?
 
@@ -476,7 +476,7 @@ This paper came with a machine-checked proof. The repository proves the results 
 
 I count 4,328 Lean files and 894,633 lines. For this paper the README lists 81 main statements and 104 further ones [\[5\]](#ref-5). The algorithms are written for a model quantum computer whose definition takes roughly a thousand lines of Lean, and running time is counted in that model's steps. A separate checker, Comparator, runs the proofs of the listed statements through Lean's kernel and again through a second kernel written independently. The papers' lemmas are checked by the ordinary Lean build alone, and so are the statements that tie the Lean programs to the algorithms in the paper. A full build needs a bit more than an hour on a 12-core machine.
 
-A kernel check settles one thing: the Lean statements follow from the Lean definitions. It doesn't settle whether those statements say what the paper says in English. The README is direct about it: "That the statements say what the papers say is for the reader to judge" [\[5\]](#ref-5). It also says AI models have gone through the Lean statements side by side with the papers. Comparing statements is a much smaller job than checking 283 pages of proof, and people still have to do it. The threshold $$n \ge 2^{29}$$ in section 10 is an example. It's in the Lean statement and not in the paper.
+A kernel check settles one thing: the Lean statements follow from the Lean definitions. It doesn't settle whether those statements say what the paper says in English. The README is direct about it: "That the statements say what the papers say is for the reader to judge" [\[5\]](#ref-5). It also says AI models have gone through the Lean statements side by side with the papers. Comparing statements is a much smaller job than checking 283 pages of proof, and people still have to do it. The threshold $$n \ge 2^{29}$$ in section 10 shows why. It's in the Lean statement and not in the paper.
 
 Human review has started. Anthropic showed the results to several members of the review group on 16 November [\[7\]](#ref-7). One of them, Noah Stephens-Davidowitz, wrote in a comment on Scott Aaronson's blog the day after the release that he and his colleagues hadn't yet worked through the whole algorithm [\[15\]](#ref-15). In a statement on 3 December NIST said it had looked at the results and still trusts its post-quantum standards [\[16\]](#ref-16). The team behind Kyber and Dilithium wrote that Anthropic hadn't approached them directly [\[13\]](#ref-13). They added that, by Anthropic's own account, the classical attacks people already know still beat the new one by a wide margin, and that it's too early to say where it leads.
 
@@ -489,7 +489,7 @@ The release has three more papers, of 114, 95 and 49 pages [\[5\]](#ref-5). Thei
 The reasons are reductions. A reduction shows that anyone who breaks a scheme can also solve a lattice problem that nobody knows how to solve, on every lattice. The harder the problem it reaches, the more the reduction is worth.
 
 - Paper 2 shows that solving random instances of SIS, a sibling of LWE, gives a way to find, in every lattice, a vector within a polynomial factor of the shortest. With a quantum computer the same holds for LWE. Earlier reductions of this kind reached other versions of the problem, or only special lattices.
-- Paper 3 shows that any method that tells LWE samples from uniformly random ones can be turned, on a quantum computer, into a short vector of the dual lattice. The dual is the set of points whose inner product with every lattice point is a whole number, and its short vectors are what the known dual attack is built from.
+- Paper 3 shows that any method that tells LWE samples from uniformly random ones can be used, on a quantum computer, to find a short vector of the dual lattice. The dual is the set of points whose inner product with every lattice point is a whole number, and its short vectors are what the known dual attack is built from.
 - Paper 4 shows that a version of Regev's encryption scheme is safe from classical attackers unless the length of a lattice's shortest vector can be estimated to within a factor close to the dimension $$N$$. A smaller factor is a harder problem. The earlier classical result needed a factor of about $$N^2$$, and the quantum one about $$N^{1.5}$$.
 
 These are statements about growth rates too. Paper 2 itself warns that its reductions say nothing useful at real parameter sizes [\[5, paper 2, p. 7\]](#ref-5).
@@ -509,12 +509,12 @@ The group also urges NIST and other standards bodies to make a wider spread of p
 
 ML-KEM-768 and ML-KEM-1024 differ from ML-KEM-512 in $$k$$. That's where the new bound climbs fastest, as section 11 shows. NIST already recommends ML-KEM-768 as the default [\[3, p. 40\]](#ref-3).
 
-A hybrid runs two key exchanges and mixes the two keys, so an attacker has to break both. The common one in TLS today pairs ML-KEM-768 with X25519, an elliptic-curve key exchange, as [X-Wing](/posts/x-wing-hybrid-kem/) does. It covers a classical break of ML-KEM. It doesn't cover a quantum one, because a quantum computer breaks X25519 with Shor's algorithm [\[9\]](#ref-9). A hedge against a quantum attack on lattices needs a second post-quantum scheme on different maths. NIST selected one in March 2025: HQC, which is built on error-correcting codes [\[17, pp. 1, 10\]](#ref-17).
+A hybrid runs two key exchanges and mixes the two keys, so an attacker has to break both. The common one in TLS today is X25519MLKEM768, which pairs ML-KEM-768 with X25519, an elliptic-curve key exchange. [X-Wing](/posts/x-wing-hybrid-kem/) combines the same two schemes in its own way. It covers a classical break of ML-KEM. It doesn't cover a quantum one, because a quantum computer breaks X25519 with Shor's algorithm [\[9\]](#ref-9). A hedge against a quantum attack on lattices needs a second post-quantum scheme on different maths. NIST selected one in March 2025: HQC, which is built on error-correcting codes [\[17, pp. 1, 10\]](#ref-17).
 
-> A second story from the same week is easy to mix with this one. On 2 December the NSA advised owners of national security systems to speed up their move to post-quantum cryptography [\[18\]](#ref-18). On 5 December Anthropic and OpenAI said they had reported other weaknesses in currently deployed cryptography to the US government. According to their statement, NIST's post-quantum standards aren't touched by those weaknesses, which have nothing to do with the lattice papers [\[19\]](#ref-19).
+> A second story from the same week is easy to mix with this one. On 2 December the NSA advised owners of national security systems to speed up their move to post-quantum cryptography [\[18\]](#ref-18). On 5 December Anthropic and OpenAI said that advice referred to weaknesses they had found in currently deployed cryptography and reported to the US government. According to their statement, NIST's post-quantum standards aren't touched by those weaknesses, which have nothing to do with the lattice papers [\[19\]](#ref-19).
 {: .prompt-warning }
 
-What's open is whether the cost comes down. The review group thinks better versions of the attack are likely soon, and wants to know whether any of them will make the standards themselves cheaper to attack [\[7\]](#ref-7). Anthropic says it tried to push the algorithm far enough to endanger the schemes in use today, and failed [\[2\]](#ref-2). Stephens-Davidowitz writes that shortcuts such as heuristics do cut the cost. By his account, nothing he, his colleagues or their AI tools came up with brings it within reach of a real attack. Scott Aaronson added to his post that he doesn't like trusting a scheme that's safe only because an attack's constants are enormous, since such constants have a habit of shrinking [\[15\]](#ref-15). Lipton's 2010 post lists reasons a galactic algorithm still matters. Two of them: its methods can feed into algorithms people do run, and it can knock down a lower bound that people had conjectured [\[10\]](#ref-10).
+What's open is whether the cost comes down. The review group thinks better versions of the attack are likely soon, and wants to know whether any of them will make the standards themselves cheaper to attack [\[7\]](#ref-7). Anthropic says it tried to push the algorithm far enough to endanger the schemes in use today, and failed [\[2\]](#ref-2). Stephens-Davidowitz writes that shortcuts such as heuristics do cut the cost. By his account, nothing he, his colleagues or their AI tools came up with cuts it far enough for a real attack. Scott Aaronson added to his post that he doesn't like trusting a scheme that's safe only because an attack's constants are enormous, since such constants have a habit of shrinking [\[15\]](#ref-15). Lipton's 2010 post lists reasons a galactic algorithm still matters. Two of them: its methods can feed into algorithms people do run, and it can knock down a lower bound that people had conjectured [\[10\]](#ref-10).
 
 ## 15. Try it
 
