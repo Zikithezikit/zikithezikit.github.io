@@ -12,7 +12,7 @@ mermaid: false
 media_subpath: /assets/images/ml-kem-galactic-attack/
 image:
   path: cover.jpg
-  alt: "The Whirlpool Galaxy seen face on, with two spiral arms of blue stars and pink gas and a smaller yellow galaxy at the end of one arm"
+  alt: "Two Imperial Star Destroyers colliding above a blue planet, the upper ship's bridge tower breaking apart in fire and debris as the lower ship drives into it"
 ---
 
 ## 01. The question
@@ -600,4 +600,4 @@ The four vectors are the rows of the table in section 07, in another order. A pa
 
 <span id="ref-19"></span>\[19\] Anthropic & OpenAI (2026). _Joint statement from Anthropic and OpenAI on recent advances in cryptography_. 5 December 2026. [https://www.anthropic.com/news/joint-statement-cryptography](https://www.anthropic.com/news/joint-statement-cryptography)
 
-_Cover image: the Whirlpool Galaxy (M51) and its companion NGC 5195, from the Hubble Space Telescope. Credit: NASA and ESA, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Messier51_sRGB.jpg). Cropped._
+_Cover image: two Imperial Star Destroyers colliding above Scarif in Rogue One: A Star Wars Story, from [ILM](https://www.ilm.com/john-knoll-discusses-rogue-one/). © Lucasfilm Ltd. Cropped._
